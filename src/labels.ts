@@ -102,7 +102,7 @@ export function textLabelLayout(
   const wrap = (text: string, size: number, bold: boolean): string[] => {
     ctx.font = font(size, bold);
     // Reserve room for the heavier outline as well as glyph overhang.
-    const textWidth = available - (bold ? size * 0.045 : 0) - 2;
+    const textWidth = available - (bold ? size * 0.02 : 0) - 2;
     const lines: string[] = [];
     let line = "";
     for (const word of text.trim().split(/\s+/)) {
@@ -143,7 +143,7 @@ export function textLabelLayout(
     total = rows.reduce((sum, row) => {
       ctx.font = font(row.size, row.bold);
       const metrics = ctx.measureText(row.text);
-      const outline = row.bold ? row.size * 0.045 : 0;
+      const outline = row.bold ? row.size * 0.02 : 0;
       return sum + metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + outline + row.gap;
     }, 0);
     if (total <= height - 2 * pad) break;
@@ -154,7 +154,7 @@ export function textLabelLayout(
     y += row.gap;
     ctx.font = font(row.size, row.bold);
     const metrics = ctx.measureText(row.text);
-    const outline = row.bold ? row.size * 0.045 : 0;
+    const outline = row.bold ? row.size * 0.02 : 0;
     const inkWidth = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
     const line = {
       ...row,
@@ -185,7 +185,7 @@ export function drawTextLabelCanvas(
       // A consistent heavy weight on phones and desktops, without relying
       // on a locally installed Black font or thickening the date.
       ctx.strokeStyle = "#000";
-      ctx.lineWidth = line.size * 0.045;
+      ctx.lineWidth = line.size * 0.02;
       ctx.lineJoin = "round";
       ctx.strokeText(line.text, line.x, line.y + line.ascent);
     }
