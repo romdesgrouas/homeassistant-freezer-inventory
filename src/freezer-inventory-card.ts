@@ -47,7 +47,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.9";
+const CARD_VERSION = "1.7.10";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -955,6 +955,8 @@ class FreezerInventoryCard extends LitElement {
         aria-modal="true"
         aria-label=${name}
         @keydown=${this._onDialogKeydown}
+        @keypress=${(e: KeyboardEvent) => e.stopPropagation()}
+        @keyup=${(e: KeyboardEvent) => e.stopPropagation()}
         @pointerdown=${(e: Event) => {
           this._resetAutoClose();
           if (e.target === e.currentTarget) this._closeDialog();
@@ -987,9 +989,11 @@ class FreezerInventoryCard extends LitElement {
   }
 
   private _onDialogKeydown = (e: KeyboardEvent) => {
+    // Dashboard/card shortcuts must not consume Space (or other editing
+    // keys) from the popup. Keep native input behavior: no preventDefault.
+    e.stopPropagation();
     this._resetAutoClose();
     if (e.key === "Escape") {
-      e.stopPropagation();
       this._closeDialog();
     }
   };
