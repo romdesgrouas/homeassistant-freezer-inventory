@@ -81,6 +81,32 @@ export class FiItemForm extends LitElement {
     }
   }
 
+  private get _freezeDate(): string {
+    if (!this._day) return "";
+    return `${this._year}-${String(this._month).padStart(2, "0")}-${this._day.padStart(2, "0")}`;
+  }
+
+  private _setFreezeDate(e: Event) {
+    const value = (e.target as HTMLInputElement).value;
+    if (!value) {
+      // Clearing the precise date keeps the known month/year.
+      this._day = "";
+      return;
+    }
+    const [year, month, day] = value.split("-").map(Number);
+    this._year = year;
+    this._month = month;
+    this._day = String(day);
+  }
+
+  private _setMonthOrYear(field: "month" | "year", value: number) {
+    if (field === "month") this._month = value;
+    else this._year = value;
+    if (Number(this._day) > new Date(this._year, this._month, 0).getDate()) {
+      this._day = "";
+    }
+  }
+
   private get _showWeightField(): boolean {
     if (this._isEdit) return true;
     return this.product ? this.product.ask_for_weight : true;
@@ -185,7 +211,7 @@ export class FiItemForm extends LitElement {
     }
     const currentYear = new Date().getFullYear();
     const years: number[] = [];
-    for (let y = currentYear + 1; y >= currentYear - 20; y--) years.push(y);
+    for (let y = currentYear + 5; y >= currentYear - 20; y--) years.push(y);
 
     if (this._confirmZeroWeight) {
       return html`
@@ -361,7 +387,7 @@ export class FiItemForm extends LitElement {
             id="month"
             .value=${String(this._month)}
             @change=${(e: Event) =>
-              (this._month = Number((e.target as HTMLSelectElement).value))}
+              this._setMonthOrYear("month", Number((e.target as HTMLSelectElement).value))}
           >
             ${Array.from({ length: 12 }, (_, i) => i + 1).map(
               (m) => html`
@@ -378,7 +404,7 @@ export class FiItemForm extends LitElement {
             id="year"
             .value=${String(this._year)}
             @change=${(e: Event) =>
-              (this._year = Number((e.target as HTMLSelectElement).value))}
+              this._setMonthOrYear("year", Number((e.target as HTMLSelectElement).value))}
           >
             ${years.map(
               (y) => html`
@@ -390,11 +416,14 @@ export class FiItemForm extends LitElement {
       </div>
 
       <div class="field">
-        <label for="day">${l("day")} <span class="opt">(${l("optional")})</span></label>
-        <input id="day" type="number" inputmode="numeric" min="1"
-          max=${new Date(this._year, this._month, 0).getDate()} step="1"
-          .value=${this._day}
-          @input=${(e: InputEvent) => (this._day = (e.target as HTMLInputElement).value)} />
+        <label for="freeze-date">${l("freezing_date")} <span class="opt">(${l("optional")})</span></label>
+        <input id="freeze-date" type="date"
+          min=${`${currentYear - 20}-01-01`}
+          max=${`${currentYear + 5}-12-31`}
+          aria-describedby="freeze-date-hint"
+          .value=${this._freezeDate}
+          @input=${this._setFreezeDate} />
+        <span id="freeze-date-hint" class="date-hint">${l("freezing_date_hint")}</span>
       </div>
       ${!this._isEdit
         ? html`
@@ -475,6 +504,18 @@ export class FiItemForm extends LitElement {
   static styles = [
     sharedStyles,
     css`
+      .date-hint {
+        display: block;
+        margin-top: 6px;
+        color: var(--fi-secondary);
+        font-size: 12px;
+      }
+
+      input[type="date"] {
+        min-width: 0;
+        box-sizing: border-box;
+      }
+
       .two-cols {
         display: grid;
         grid-template-columns: 1fr 1fr;

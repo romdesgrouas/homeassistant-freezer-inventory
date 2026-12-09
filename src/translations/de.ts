@@ -1,5 +1,7 @@
 // Deutsch (Deutschland)
 export const de: Record<string, string> = {
+  freezing_date: "Einfrierdatum",
+  freezing_date_hint: "Wählen Sie ein vollständiges Datum oder behalten Sie nur Monat und Jahr bei.",
   // Tile / list
   items_one: "{count} Packung",
   items_few: "{count} Packungen",

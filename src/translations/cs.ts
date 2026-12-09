@@ -1,4 +1,6 @@
 export const cs: Record<string, string> = {
+  freezing_date: "Datum zmrazení",
+  freezing_date_hint: "Vyberte celé datum, nebo ponechte pouze měsíc a rok.",
   // Tile / list
   items_one: "{count} položka",
   items_few: "{count} položky",

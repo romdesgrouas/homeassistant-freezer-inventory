@@ -233,7 +233,7 @@ This is a community project — bug reports, feature ideas, translations and pul
 
 ### Optional freezing day
 
-The add/edit form accepts an optional day in addition to the month and year. Leave it empty when the exact day is unknown. Dates are checked against the selected month and year, including leap years. Existing entries keep their month/year precision. Lists and labels show `DD/MM/YYYY` when a day is provided, otherwise `MM/YYYY`. In `update_item`, pass `day: null` to clear the day.
+The add/edit form offers a native date picker for choosing the complete freezing date. Choosing a date synchronizes the month and year selectors. Leave it empty (or clear it) when the exact day is unknown; the month and year are retained. Changing month or year clears the day if it would make the date invalid. Dates are checked against the selected month and year, including leap years. Existing entries keep their month/year precision. Lists and labels show `DD/MM/YYYY` when a day is provided, otherwise `MM/YYYY`. In `update_item`, pass `day: null` to clear the day.
 
 To use French, select **Français** in the integration options or set `language: fr` on the card. Default products and categories are created in French for new installations; an existing catalog can be reset from the product manager after changing the integration language. Resetting the catalog keeps existing freezer items.
 

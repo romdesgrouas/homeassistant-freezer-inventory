@@ -1,4 +1,6 @@
 export const en: Record<string, string> = {
+  freezing_date: "Freezing date",
+  freezing_date_hint: "Choose a full date, or keep only the month and year.",
   // Tile / list
   items_one: "{count} item",
   items_few: "{count} items",

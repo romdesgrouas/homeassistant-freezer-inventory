@@ -1,4 +1,6 @@
 export const fr: Record<string, string> = {
+  freezing_date: "Date de congélation",
+  freezing_date_hint: "Choisissez une date complète ou conservez uniquement le mois et l’année.",
   "items_one": "{count} article",
   "items_few": "{count} articles",
   "items_many": "{count} articles",
