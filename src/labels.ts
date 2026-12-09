@@ -94,7 +94,7 @@ export function textLabelLayout(
   item: FreezerItem, l: LocalizeFunc, width: number, height: number
 ): TextLine[] {
   const ctx = document.createElement("canvas").getContext("2d")!;
-  const pad = Math.min(width, height) * 0.075;
+  const pad = 3 * PX_PER_MM; // Fixed 3 mm safe area on all four sides.
   const available = width - 2 * pad;
   const font = (size: number, bold: boolean) =>
     `${bold ? "700" : "400"} ${size}px Arial, sans-serif`;
