@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
-import type { Category, FreezerItem } from "../types";
+import type { CardConfig, Category, FreezerItem } from "../types";
 import type { LocalizeFunc } from "../localize";
 import {
   ageInMonths,
@@ -22,6 +22,7 @@ export class FiListView extends LitElement {
   @property({ attribute: false }) categories: Category[] = [];
   @property({ attribute: false }) localize!: LocalizeFunc;
   @property({ attribute: false }) oldMonths = 6;
+  @property({ attribute: false }) sort: CardConfig["sort"] = "oldest_first";
   @property({ attribute: false }) showWeight = true;
   @property({ attribute: false }) showNote = true;
   @property({ attribute: false }) isAdmin = false;
@@ -114,6 +115,7 @@ export class FiListView extends LitElement {
         items: FreezerItem[];
         weight: number;
         pieces: number;
+        earliestExpiry: number;
         worstAge: number;
         worstClass: string;
       }
@@ -128,12 +130,14 @@ export class FiListView extends LitElement {
           items: [],
           weight: 0,
           pieces: 0,
+          earliestExpiry: Infinity,
           worstAge: 0,
           worstClass: "",
         };
         groups.set(key, group);
       }
       group.items.push(item);
+      group.earliestExpiry = Math.min(group.earliestExpiry, this._expiry(item).getTime());
       group.weight += item.weight ?? 0;
       group.pieces += item.pieces ?? 0;
       const age = ageInMonths(item);
@@ -143,7 +147,13 @@ export class FiListView extends LitElement {
     }
     return [...groups.entries()]
       .map(([key, group]) => ({ key, ...group }))
-      .sort((a, b) => a.name.localeCompare(b.name, this.language));
+      .sort((a, b) => {
+        if (this.sort === "expiry_first") {
+          const delta = a.earliestExpiry - b.earliestExpiry;
+          if (delta) return delta;
+        }
+        return a.name.localeCompare(b.name, this.language);
+      });
   }
 
   render() {

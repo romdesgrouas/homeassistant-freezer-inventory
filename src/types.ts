@@ -95,7 +95,7 @@ export interface CardConfig {
   show_count?: boolean;
   show_weight?: boolean;
   show_note?: boolean;
-  sort?: "oldest_first" | "newest_first";
+  sort?: "oldest_first" | "newest_first" | "expiry_first";
   /** Default list view: individual packages or a per-product summary. */
   group_by?: "items" | "products";
   old_months?: number;

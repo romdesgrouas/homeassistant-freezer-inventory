@@ -125,7 +125,7 @@ touch_mode: true       # larger touch targets
 show_count: true
 show_weight: true
 show_note: true
-sort: oldest_first     # oldest_first | newest_first
+sort: oldest_first     # oldest_first | newest_first | expiry_first
 group_by: items        # items (packages) | products (summary per product)
 old_months: 6          # highlight threshold override
 language: en           # cs | en | fr | de | de_at (defaults to the integration language)
@@ -246,3 +246,5 @@ Each package has an optional `storage_months` override (1–120 whole calendar m
 The inventory list shows each package's calculated expiry and the next upcoming expiry for the entire freezer, including the product name. Past dates are counted separately; today's date remains upcoming until the following day. A date-class sensor named “Next expiry” (localized) is created for each freezer, with the next package name/ID and expired count in its attributes, and refreshes daily at local midnight. Its state is unknown when no future/today expiry remains. Add/remove/edit, category changes, moves and imports update the calculation. The `add_item` and `update_item` services accept `storage_months`; `null` clears it on update. This duration is stored on the package, not the reusable product preset. Existing label formats remain unchanged.
 
 The popup header always shows the total number of packages in that freezer, in both individual and grouped product views. Category filters do not change this total. The card `show_count` option continues to control the tile/inline-header count.
+
+Choose `sort: expiry_first` (“Earliest expiry first” in the card editor) to show packages with the earliest calculated expiry first, including expired packages. In the grouped product view, each group is ordered by its earliest package expiry; ties use the product name. Expanded packages retain the expiry order. The existing oldest/newest modes remain unchanged.

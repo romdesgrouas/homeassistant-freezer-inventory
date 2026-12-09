@@ -6,6 +6,7 @@ import { fetchFreezers } from "./ws";
 
 const TEXTS: Record<string, Record<string, string>> = {
   cs: {
+    expiry_first: "Nejbližší expirace první",
     label_40x30_text: "40 × 30 mm — vycentrovaný text bez QR",
 
     freezer_id: "Mrazák",
@@ -44,6 +45,7 @@ const TEXTS: Record<string, Record<string, string>> = {
     qr_link_base: "Adresa/cesta dashboardu (prázdné = aktuální stránka)",
   },
   fr: {
+    expiry_first: "Expiration la plus proche en premier",
     label_40x30_text: "40 × 30 mm — texte centré sans QR code",
 
     "freezer_id": "Congélateur",
@@ -82,6 +84,7 @@ const TEXTS: Record<string, Record<string, string>> = {
     "qr_link_base": "Adresse/chemin du tableau de bord (vide = page actuelle)"
 },
   en: {
+    expiry_first: "Earliest expiry first",
     label_40x30_text: "40 × 30 mm — centered text without QR",
 
     freezer_id: "Freezer",
@@ -120,6 +123,7 @@ const TEXTS: Record<string, Record<string, string>> = {
     qr_link_base: "Dashboard URL/path (empty = current page)",
   },
   de: {
+    expiry_first: "Nächstes Ablaufdatum zuerst",
     label_40x30_text: "40 × 30 mm — zentrierter Text ohne QR",
 
     freezer_id: "Gefrierschrank",
@@ -287,7 +291,8 @@ class FreezerInventoryCardEditor extends LitElement {
               this._update({
                 sort: (e.target as HTMLSelectElement).value as
                   | "oldest_first"
-                  | "newest_first",
+                  | "newest_first"
+                  | "expiry_first",
               })}
           >
             <option
@@ -298,6 +303,9 @@ class FreezerInventoryCardEditor extends LitElement {
             </option>
             <option value="newest_first" ?selected=${c.sort === "newest_first"}>
               ${t.newest_first}
+            </option>
+            <option value="expiry_first" ?selected=${c.sort === "expiry_first"}>
+              ${t.expiry_first}
             </option>
           </select>
         </div>

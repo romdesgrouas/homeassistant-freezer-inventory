@@ -18,6 +18,7 @@ import {
   itemCountText,
   itemLabel,
   formatDate,
+  expiryDate,
   type LocalizeFunc,
 } from "./localize";
 import { iconTemplate, loadHaComponents } from "./ha-helpers";
@@ -46,7 +47,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.7";
+const CARD_VERSION = "1.7.8";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -280,6 +281,13 @@ class FreezerInventoryCard extends LitElement {
   // Helpers
 
   private get _sortedItems(): FreezerItem[] {
+    if (this._config.sort === "expiry_first") {
+      const expiry = (item: FreezerItem) => expiryDate(
+        item,
+        item.storage_months ?? this._categories.find(c => c.id === item.category_id)?.max_months ?? this._oldMonths
+      ).getTime();
+      return [...this._items].sort((a, b) => expiry(a) - expiry(b));
+    }
     return this._config.sort === "newest_first"
       ? [...this._items].reverse()
       : this._items;
@@ -778,6 +786,7 @@ class FreezerInventoryCard extends LitElement {
       <fi-list-view
         ?touch=${this._touchMode}
         .items=${this._sortedItems}
+        .sort=${this._config.sort ?? "oldest_first"}
         .categories=${this._categories}
         .localize=${this._localize}
         .oldMonths=${this._oldMonths}
