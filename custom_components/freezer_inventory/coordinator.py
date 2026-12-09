@@ -979,7 +979,7 @@ class FreezerInventoryCoordinator:
         name: str,
         *,
         category_id: str | None = None,
-        icon: str = "mdi:food",
+        icon: str | None = None,
         default_weight: Any = None,
         quick_weights: list[Any] | None = None,
         quick_pieces: list[Any] | None = None,
@@ -987,13 +987,12 @@ class FreezerInventoryCoordinator:
     ) -> Product:
         async with self._lock:
             name = self._validate_name(name)
-            if category_id is not None:
-                self._get_category(category_id)
+            category = self._get_category(category_id) if category_id is not None else None
             product = Product(
                 id=self._unique_id(name, {p.id for p in self._products}),
                 name=name,
                 category_id=category_id,
-                icon=icon or "mdi:food",
+                icon=(icon or "").strip() or (category.icon if category else "mdi:food"),
                 default_weight=self._validate_weight(default_weight),
                 quick_weights=[
                     w for w in (self._validate_weight(q) for q in quick_weights or []) if w
@@ -1019,8 +1018,9 @@ class FreezerInventoryCoordinator:
                 if category_id is not None:
                     self._get_category(category_id)
                 product.category_id = category_id
-            if "icon" in changes and changes["icon"]:
-                product.icon = str(changes["icon"])
+            if "icon" in changes:
+                category = self._get_category(product.category_id) if product.category_id is not None else None
+                product.icon = str(changes["icon"] or "").strip() or (category.icon if category else "mdi:food")
             if "default_weight" in changes:
                 product.default_weight = self._validate_weight(changes["default_weight"])
             if "quick_weights" in changes:

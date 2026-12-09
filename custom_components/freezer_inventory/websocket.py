@@ -224,7 +224,7 @@ async def ws_product_create(
         product = await coordinator.async_add_product(
             msg["name"],
             category_id=msg.get("category_id"),
-            icon=msg.get("icon", "mdi:food"),
+            icon=msg.get("icon"),
             default_weight=msg.get("default_weight"),
             quick_weights=msg.get("quick_weights"),
             quick_pieces=msg.get("quick_pieces"),

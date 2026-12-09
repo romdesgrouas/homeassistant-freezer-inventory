@@ -47,7 +47,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.10";
+const CARD_VERSION = "1.7.11";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -968,6 +968,17 @@ class FreezerInventoryCard extends LitElement {
           tabindex="-1"
         >
           <div class="dialog-header">
+            ${this._view === "picker" ? html`
+              <button class="picker-back-btn" aria-label=${l("back")}
+                @click=${() => {
+                  this._backToList();
+                  this.renderRoot.querySelector<HTMLElement>(".dialog-content")?.scrollTo(0, 0);
+                  this._focusPending = true;
+                }}>
+                <ha-icon icon="mdi:arrow-left"></ha-icon>
+                <span>${l("back")}</span>
+              </button>
+            ` : nothing}
             <div class="dialog-heading">
               <h1 class="dialog-title">${name}</h1>
               <div class="dialog-total" aria-live="polite" aria-atomic="true">
@@ -1117,6 +1128,23 @@ class FreezerInventoryCard extends LitElement {
         gap: 12px;
         padding: 14px 20px 10px;
         border-bottom: 1px solid var(--fi-divider);
+      }
+
+      .picker-back-btn {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 10px;
+        border-radius: 10px;
+        color: var(--fi-accent);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .picker-back-btn:hover {
+        background: color-mix(in srgb, var(--fi-accent) 10%, transparent);
       }
 
       .dialog-heading {

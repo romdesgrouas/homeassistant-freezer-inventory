@@ -190,7 +190,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         await _coordinator(hass).async_add_product(
             call.data["name"],
             category_id=call.data.get("category_id"),
-            icon=call.data.get("icon", "mdi:food"),
+            icon=call.data.get("icon"),
             default_weight=call.data.get("default_weight"),
             quick_weights=call.data.get("quick_weights"),
             quick_pieces=call.data.get("quick_pieces"),

@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 import type { Category, HomeAssistant, Product } from "../types";
 import type { LocalizeFunc } from "../localize";
-import { avatarStyle, fireEvent, iconTemplate } from "../ha-helpers";
+import { avatarStyle, fireEvent, iconTemplate, loadHaComponents } from "../ha-helpers";
 import { sharedStyles } from "../styles";
 import * as ws from "../ws";
 
@@ -35,10 +35,12 @@ export class FiManageView extends LitElement {
     null;
   @state() private _error = "";
   @state() private _busy = false;
+  @state() private _iconSelectorReady = customElements.get("ha-selector") !== undefined;
 
   // form fields
   @state() private _fName = "";
   @state() private _fIcon = "";
+  private _productIconAutomatic = true;
   @state() private _fCategoryId = "";
   @state() private _fDefaultWeight = "";
   @state() private _fQuickWeights = "";
@@ -47,6 +49,14 @@ export class FiManageView extends LitElement {
   @state() private _fEnabled = true;
   @state() private _fMaxMonths = "";
   @state() private _fColor: string | null = null;
+
+  connectedCallback() {
+    super.connectedCallback();
+    void loadHaComponents();
+    void customElements.whenDefined("ha-selector").then(() => {
+      if (this.isConnected) this._iconSelectorReady = true;
+    });
+  }
 
   private async _run(action: () => Promise<void>) {
     this._busy = true;
@@ -79,12 +89,59 @@ export class FiManageView extends LitElement {
     this._fName = product?.name ?? "";
     this._fIcon = product?.icon ?? "";
     this._fCategoryId = product?.category_id ?? "";
+    const categoryIcon = this.categories.find(c => c.id === this._fCategoryId)?.icon;
+    this._productIconAutomatic = !this._fIcon || this._fIcon === categoryIcon;
     this._fDefaultWeight =
       product?.default_weight != null ? String(product.default_weight) : "";
     this._fQuickWeights = (product?.quick_weights ?? []).join(", ");
     this._fQuickPieces = (product?.quick_pieces ?? []).join(", ");
     this._fAskForWeight = product?.ask_for_weight ?? true;
     this._fEnabled = product?.enabled ?? true;
+  }
+
+  private _setProductCategory(categoryId: string) {
+    this._fCategoryId = categoryId;
+    if (this._productIconAutomatic) {
+      this._fIcon = this.categories.find(c => c.id === categoryId)?.icon ?? "";
+    }
+  }
+
+  private _setProductIcon(value: string) {
+    this._fIcon = value;
+    this._productIconAutomatic = !this._fIcon.trim();
+  }
+
+  private _renderIconField(isProduct: boolean) {
+    const label = `${this.localize("icon")} (🍗 / mdi:…)`;
+    const placeholder = isProduct
+      ? this.categories.find(c => c.id === this._fCategoryId)?.icon || "mdi:food"
+      : "mdi:food";
+    const setIcon = (value: string) => {
+      if (isProduct) this._setProductIcon(value);
+      else this._fIcon = value;
+    };
+    return html`
+      <div class="field">
+        ${this._iconSelectorReady ? html`
+          <ha-selector
+            .hass=${this.hass}
+            .selector=${{ icon: { placeholder } }}
+            .label=${label}
+            .value=${this._fIcon}
+            .required=${false}
+            @value-changed=${(e: CustomEvent<{ value?: string }>) => {
+              e.stopPropagation();
+              setIcon(e.detail.value ?? "");
+            }}
+          ></ha-selector>
+        ` : html`
+          <label for="catalog-icon">${label}</label>
+          <input id="catalog-icon" type="text" .value=${this._fIcon}
+            placeholder=${placeholder}
+            @input=${(e: InputEvent) => setIcon((e.target as HTMLInputElement).value)} />
+        `}
+      </div>
+    `;
   }
 
   private _parseOptionalInt(raw: string): number | null {
@@ -125,7 +182,7 @@ export class FiManageView extends LitElement {
         .filter((value) => Number.isInteger(value) && value > 0);
     const data = {
       name: this._fName.trim(),
-      icon: this._fIcon.trim() || "mdi:food",
+      icon: this._fIcon.trim() || this.categories.find(c => c.id === this._fCategoryId)?.icon || "mdi:food",
       category_id: this._fCategoryId || null,
       default_weight: this._parseOptionalInt(this._fDefaultWeight),
       quick_weights: parseIntList(this._fQuickWeights),
@@ -367,15 +424,7 @@ export class FiManageView extends LitElement {
             (this._fName = (e.target as HTMLInputElement).value)}
         />
       </div>
-      <div class="field">
-        <label>${l("icon")} <span class="opt">(🍗 / mdi:…)</span></label>
-        <input
-          type="text"
-          .value=${this._fIcon}
-          @input=${(e: InputEvent) =>
-            (this._fIcon = (e.target as HTMLInputElement).value)}
-        />
-      </div>
+      ${this._renderIconField(false)}
       <div class="field">
         <label>${l("color")}</label>
         <div class="swatches">
@@ -447,7 +496,7 @@ export class FiManageView extends LitElement {
         <select
           .value=${this._fCategoryId}
           @change=${(e: Event) =>
-            (this._fCategoryId = (e.target as HTMLSelectElement).value)}
+            this._setProductCategory((e.target as HTMLSelectElement).value)}
         >
           <option value="" ?selected=${!this._fCategoryId}>
             ${l("no_category")}
@@ -464,15 +513,7 @@ export class FiManageView extends LitElement {
           )}
         </select>
       </div>
-      <div class="field">
-        <label>${l("icon")} <span class="opt">(🍗 / mdi:…)</span></label>
-        <input
-          type="text"
-          .value=${this._fIcon}
-          @input=${(e: InputEvent) =>
-            (this._fIcon = (e.target as HTMLInputElement).value)}
-        />
-      </div>
+      ${this._renderIconField(true)}
       <div class="field">
         <label>${l("default_weight")} <span class="opt">(${l("optional")})</span></label>
         <input
