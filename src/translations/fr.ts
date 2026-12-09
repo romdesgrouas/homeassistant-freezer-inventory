@@ -1,4 +1,14 @@
 export const fr: Record<string, string> = {
+  total_items: "Total : {items}",
+  storage_months: "Durée de conservation (mois)",
+  storage_months_hint: "Laissez vide pour utiliser la durée de la catégorie, puis celle du congélateur.",
+  err_invalid_storage_months: "Saisissez un nombre entier de mois entre 1 et 120.",
+  next_expiry: "Prochaine expiration",
+  no_upcoming_expiry: "Aucune expiration à venir",
+  estimated_date: "Date estimée : jour de congélation inconnu",
+  expired_count: "{count} sachet(s) déjà expiré(s)",
+  expiry: "Expiration",
+
   freezing_date: "Date de congélation",
   freezing_date_hint: "Choisissez une date complète ou conservez uniquement le mois et l’année.",
   "items_one": "{count} article",

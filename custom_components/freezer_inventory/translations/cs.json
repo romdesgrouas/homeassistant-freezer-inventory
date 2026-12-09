@@ -152,6 +152,10 @@
         "category_id": {
           "name": "Kategorie",
           "description": "Volitelná kategorie vlastního produktu. Přednastavené produkty si ponechají svou kategorii."
+        },
+        "storage_months": {
+          "name": "Doba skladování (měsíce)",
+          "description": "Prázdné pole použije dobu kategorie, pak nastavení mrazáku."
         }
       }
     },
@@ -256,6 +260,10 @@
         "day": {
           "name": "Den zmrazení",
           "description": "Volitelný den zmrazení (1–31); null jej vymaže."
+        },
+        "storage_months": {
+          "name": "Doba skladování (měsíce)",
+          "description": "Prázdné pole použije dobu kategorie, pak nastavení mrazáku."
         }
       }
     },
@@ -378,6 +386,16 @@
     },
     "invalid_day": {
       "message": "Den není platný pro tento měsíc a rok."
+    },
+    "invalid_storage_months": {
+      "message": "Zadejte celé číslo měsíců od 1 do 120."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_expiry": {
+        "name": "Nejbližší expirace"
+      }
     }
   }
 }

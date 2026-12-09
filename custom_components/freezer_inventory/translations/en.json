@@ -152,6 +152,10 @@
         "category_id": {
           "name": "Category",
           "description": "Optional category for a custom product name. Preset products keep their own category."
+        },
+        "storage_months": {
+          "name": "Storage duration (months)",
+          "description": "Leave blank to use the category duration, then the freezer setting."
         }
       }
     },
@@ -256,6 +260,10 @@
         "day": {
           "name": "Freezing day",
           "description": "Optional freezing day (1–31); null clears the day."
+        },
+        "storage_months": {
+          "name": "Storage duration (months)",
+          "description": "Leave blank to use the category duration, then the freezer setting."
         }
       }
     },
@@ -378,6 +386,16 @@
     },
     "invalid_day": {
       "message": "The day is not valid for this month and year."
+    },
+    "invalid_storage_months": {
+      "message": "Enter a whole number of months from 1 to 120."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_expiry": {
+        "name": "Next expiry"
+      }
     }
   }
 }

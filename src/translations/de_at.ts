@@ -1,5 +1,15 @@
 // Deutsch (Österreich)
 export const de_at: Record<string, string> = {
+  total_items: "Gesamt: {items}",
+  storage_months: "Lagerdauer (Monate)",
+  storage_months_hint: "Leer lassen, um die Kategorie-Dauer oder die Gefrierschrank-Einstellung zu verwenden.",
+  err_invalid_storage_months: "Geben Sie eine ganze Monatszahl von 1 bis 120 ein.",
+  next_expiry: "Nächstes Ablaufdatum",
+  no_upcoming_expiry: "Kein bevorstehendes Ablaufdatum",
+  estimated_date: "Geschätzt: Einfriertag unbekannt",
+  expired_count: "{count} Packung(en) bereits abgelaufen",
+  expiry: "Ablaufdatum",
+
   freezing_date: "Einfrierdatum",
   freezing_date_hint: "Wählen Sie ein vollständiges Datum oder behalten Sie nur Monat und Jahr bei.",
   // Tile / list

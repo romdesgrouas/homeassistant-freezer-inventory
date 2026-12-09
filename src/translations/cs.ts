@@ -1,4 +1,14 @@
 export const cs: Record<string, string> = {
+  total_items: "Celkem: {items}",
+  storage_months: "Doba skladování (měsíce)",
+  storage_months_hint: "Prázdné pole použije dobu kategorie, pak nastavení mrazáku.",
+  err_invalid_storage_months: "Zadejte celé číslo měsíců od 1 do 120.",
+  next_expiry: "Nejbližší expirace",
+  no_upcoming_expiry: "Žádná nadcházející expirace",
+  estimated_date: "Odhad: den zmrazení není znám",
+  expired_count: "{count} balíčků po expiraci",
+  expiry: "Expirace",
+
   freezing_date: "Datum zmrazení",
   freezing_date_hint: "Vyberte celé datum, nebo ponechte pouze měsíc a rok.",
   // Tile / list

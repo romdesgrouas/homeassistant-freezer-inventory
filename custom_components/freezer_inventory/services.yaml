@@ -19,6 +19,14 @@ add_item:
       example: Kuřecí prsa
       selector:
         text:
+    storage_months:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 120
+          step: 1
+          mode: box
     day:
       required: false
       selector:
@@ -149,6 +157,14 @@ update_item:
       required: false
       selector:
         text:
+    storage_months:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 120
+          step: 1
+          mode: box
     day:
       required: false
       selector:

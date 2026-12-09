@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from datetime import date, datetime
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -14,6 +15,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_time_change
 
 from .const import DOMAIN, SIGNAL_UPDATED
 from .coordinator import FreezerInventoryCoordinator
@@ -30,6 +32,7 @@ async def async_setup_entry(
     for freezer in coordinator.freezers():
         entities.append(FreezerSensor(coordinator, entry.entry_id, freezer))
         entities.append(FreezerWeightSensor(coordinator, entry.entry_id, freezer))
+        entities.append(FreezerNextExpirySensor(coordinator, entry.entry_id, freezer))
     async_add_entities(entities)
 
 
@@ -114,3 +117,34 @@ class FreezerWeightSensor(FreezerSensorBase):
     @property
     def native_value(self) -> int:
         return self._coordinator.summary(self._freezer_id)["total_known_weight"]
+
+
+class FreezerNextExpirySensor(FreezerSensorBase):
+    """Next upcoming date; past dates are counted separately."""
+
+    _attr_device_class = SensorDeviceClass.DATE
+    _attr_icon = "mdi:calendar-clock"
+    _attr_translation_key = "next_expiry"
+
+    def __init__(self, coordinator, entry_id, freezer) -> None:
+        super().__init__(coordinator, entry_id, freezer)
+        self._attr_unique_id = f"{entry_id}_{freezer['id']}_next_expiry"
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(async_track_time_change(
+            self.hass, self._midnight_update, hour=0, minute=0, second=1
+        ))
+
+    @callback
+    def _midnight_update(self, now: datetime) -> None:
+        self.async_write_ha_state()
+
+    @property
+    def native_value(self) -> date | None:
+        value = self._coordinator.expiry_summary(self._freezer_id)["next_expiry_date"]
+        return date.fromisoformat(value) if value else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self._coordinator.expiry_summary(self._freezer_id)

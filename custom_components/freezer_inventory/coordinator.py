@@ -24,6 +24,8 @@ from .const import (
     CONF_CREATE_DEFAULTS,
     CONF_FREEZER_NAME,
     CONF_LANGUAGE,
+    CONF_OLD_MONTHS,
+    DEFAULT_OLD_MONTHS,
     DEFAULT_FREEZER_ID,
     DEFAULT_FREEZER_NAMES,
     DEFAULT_LANGUAGE,
@@ -280,6 +282,31 @@ class FreezerInventoryCoordinator:
             for product in sorted(self._products, key=lambda p: p.order)
         ]
 
+    def item_expiry_date(self, item: FreezerItem) -> date:
+        category = next((c for c in self._categories if c.id == item.category_id), None)
+        months = item.storage_months
+        if months is None and category is not None:
+            months = category.max_months
+        if months is None:
+            months = self.entry.options.get(CONF_OLD_MONTHS, DEFAULT_OLD_MONTHS)
+        return item.expiry_date(months)
+
+    @callback
+    def expiry_summary(self, freezer_id: str) -> dict[str, Any]:
+        today = dt_util.now().date()
+        dated = [(self.item_expiry_date(item), item) for item in self._get_freezer(freezer_id).items]
+        upcoming = sorted((pair for pair in dated if pair[0] >= today), key=lambda pair: (pair[0], pair[1].sort_key))
+        next_item = upcoming[0] if upcoming else None
+        return {
+            "next_expiry_date": next_item[0].isoformat() if next_item else None,
+            "next_expiry_item": {
+                "id": next_item[1].id,
+                "name": next_item[1].product_name,
+                "estimated": next_item[1].day is None,
+            } if next_item else None,
+            "expired_item_count": sum(expiry < today for expiry, _ in dated),
+        }
+
     @callback
     def summary(self, freezer_id: str) -> dict[str, Any]:
         """Summary attributes for the sensor (never the full item list)."""
@@ -292,6 +319,7 @@ class FreezerInventoryCoordinator:
             "item_count": len(items),
             "total_known_weight": total_known_weight,
             "items_without_weight": without_weight,
+            **self.expiry_summary(freezer_id),
             "oldest_item": (
                 {
                     "id": oldest.id,
@@ -412,6 +440,14 @@ class FreezerInventoryCoordinator:
     # Item mutations
 
     @staticmethod
+    def _validate_storage_months(value: Any) -> int | None:
+        if value is None:
+            return None
+        if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 120:
+            raise InventoryError("invalid_storage_months")
+        return value
+
+    @staticmethod
     def _validate_day(day: Any, month: int, year: int) -> int | None:
         if day is None:
             return None
@@ -433,6 +469,7 @@ class FreezerInventoryCoordinator:
         category_id: str | None = None,
         month: Any,
         year: Any,
+        storage_months: Any = None,
         day: Any = None,
         weight: Any = None,
         pieces: Any = None,
@@ -445,6 +482,7 @@ class FreezerInventoryCoordinator:
             month = self._validate_month(month)
             year = self._validate_year(year)
             day = self._validate_day(day, month, year)
+            storage_months = self._validate_storage_months(storage_months)
             weight = self._validate_weight(weight)
             pieces = self._validate_pieces(pieces)
 
@@ -488,6 +526,7 @@ class FreezerInventoryCoordinator:
                     product_name=product_name,
                     category_id=category_id,
                     category_name=category_name,
+                    storage_months=storage_months,
                     day=day,
                     month=month,
                     year=year,
@@ -704,6 +743,7 @@ class FreezerInventoryCoordinator:
         product_name: Any = _UNSET,
         month: Any = _UNSET,
         year: Any = _UNSET,
+        storage_months: Any = _UNSET,
         day: Any = _UNSET,
         weight: Any = _UNSET,
         original_weight: Any = _UNSET,
@@ -717,6 +757,8 @@ class FreezerInventoryCoordinator:
             item = self._get_item(freezer, item_id)
 
             # Validate everything before touching the item (no partial writes)
+            if storage_months is not _UNSET:
+                storage_months = self._validate_storage_months(storage_months)
             if month is not _UNSET:
                 month = self._validate_month(month)
             if year is not _UNSET:
@@ -742,6 +784,8 @@ class FreezerInventoryCoordinator:
 
             old_weight = item.weight
 
+            if storage_months is not _UNSET:
+                item.storage_months = storage_months
             item.day = validated_day
             if month is not _UNSET:
                 item.month = month

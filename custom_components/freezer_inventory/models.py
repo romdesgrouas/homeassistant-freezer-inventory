@@ -8,6 +8,7 @@ of crashing the whole integration (spec §24).
 from __future__ import annotations
 
 import logging
+from calendar import monthrange
 from datetime import date
 from dataclasses import dataclass, field
 from typing import Any
@@ -45,6 +46,7 @@ class FreezerItem:
     product_name: str
     month: int
     year: int
+    storage_months: int | None = None
     day: int | None = None
     product_id: str | None = None
     category_id: str | None = None
@@ -65,6 +67,7 @@ class FreezerItem:
             "product_name": self.product_name,
             "category_id": self.category_id,
             "category_name": self.category_name,
+            "storage_months": self.storage_months,
             "day": self.day,
             "month": self.month,
             "year": self.year,
@@ -81,6 +84,9 @@ class FreezerItem:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> FreezerItem:
         context = f"item {data.get('id', '<no id>')}"
+        storage_months = _opt_int(data, "storage_months", context)
+        if storage_months is not None and not 1 <= storage_months <= 120:
+            storage_months = None
         day = _opt_int(data, "day", context)
         if day is not None:
             try:
@@ -91,6 +97,7 @@ class FreezerItem:
         return cls(
             id=str(data["id"]),
             product_name=str(data["product_name"]),
+            storage_months=storage_months,
             day=day,
             month=int(data["month"]),
             year=int(data["year"]),
@@ -106,6 +113,13 @@ class FreezerItem:
             created_at=_opt_str(data, "created_at", "") or "",
             updated_at=_opt_str(data, "updated_at", "") or "",
         )
+
+    def expiry_date(self, months: int) -> date:
+        """Add calendar months, clamping the day to the destination month."""
+        offset = self.year * 12 + self.month - 1 + months
+        year, month = divmod(offset, 12)
+        month += 1
+        return date(year, month, min(self.day or 1, monthrange(year, month)[1]))
 
     @property
     def sort_key(self) -> tuple[int, int, int, str, str]:

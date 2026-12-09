@@ -9,6 +9,7 @@ export interface ItemFormResult {
   product_id?: string;
   product_name: string;
   category_id?: string;
+  storage_months: number | null;
   day: number | null;
   month: number;
   year: number;
@@ -34,6 +35,7 @@ export class FiItemForm extends LitElement {
   @state() private _weight = "";
   @state() private _originalWeight = "";
   @state() private _pieces = "";
+  @state() private _storageMonths = "";
   @state() private _day = "";
   @state() private _month = new Date().getMonth() + 1;
   @state() private _year = new Date().getFullYear();
@@ -65,6 +67,7 @@ export class FiItemForm extends LitElement {
           ? String(this.item.original_weight)
           : "";
       this._pieces = this.item.pieces != null ? String(this.item.pieces) : "";
+      this._storageMonths = this.item.storage_months != null ? String(this.item.storage_months) : "";
       this._day = this.item.day != null ? String(this.item.day) : "";
       this._month = this.item.month;
       this._year = this.item.year;
@@ -74,6 +77,7 @@ export class FiItemForm extends LitElement {
       this._weight = ""; // optional fields must never be prefilled
       this._originalWeight = "";
       this._pieces = "";
+      this._storageMonths = "";
       this._day = "";
       this._month = new Date().getMonth() + 1;
       this._year = new Date().getFullYear();
@@ -146,6 +150,11 @@ export class FiItemForm extends LitElement {
         return;
       }
     }
+    const storageMonths = this._parseWeight(this._storageMonths);
+    if (storageMonths === false || storageMonths === 0 || (storageMonths !== null && storageMonths > 120)) {
+      this._validationError = l("err_invalid_storage_months");
+      return;
+    }
     const pieces = this._parseWeight(this._pieces);
     if (pieces === false || pieces === 0) {
       this._validationError = l("err_invalid_pieces");
@@ -179,6 +188,7 @@ export class FiItemForm extends LitElement {
       product_id: this.product?.id ?? this.item?.product_id ?? undefined,
       product_name: name,
       category_id: !this._isEdit && !this.product ? this._categoryId || undefined : undefined,
+      storage_months: storageMonths,
       day,
       month: this._month,
       year: this._year,
@@ -424,6 +434,14 @@ export class FiItemForm extends LitElement {
           .value=${this._freezeDate}
           @input=${this._setFreezeDate} />
         <span id="freeze-date-hint" class="date-hint">${l("freezing_date_hint")}</span>
+      </div>
+      <div class="field">
+        <label for="storage-months">${l("storage_months")} <span class="opt">(${l("optional")})</span></label>
+        <input id="storage-months" type="number" min="1" max="120" step="1" inputmode="numeric"
+          .value=${this._storageMonths}
+          aria-describedby="storage-months-hint"
+          @input=${(e: InputEvent) => (this._storageMonths = (e.target as HTMLInputElement).value)} />
+        <span id="storage-months-hint" class="date-hint">${l("storage_months_hint")}</span>
       </div>
       ${!this._isEdit
         ? html`

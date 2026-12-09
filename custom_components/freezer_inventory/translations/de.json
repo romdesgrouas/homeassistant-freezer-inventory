@@ -152,6 +152,10 @@
         "category_id": {
           "name": "Kategorie",
           "description": "Optionale Kategorie für einen eigenen Produktnamen. Vordefinierte Produkte behalten ihre Kategorie."
+        },
+        "storage_months": {
+          "name": "Lagerdauer (Monate)",
+          "description": "Leer lassen, um die Kategorie-Dauer oder die Gefrierschrank-Einstellung zu verwenden."
         }
       }
     },
@@ -256,6 +260,10 @@
         "day": {
           "name": "Einfriertag",
           "description": "Optionaler Einfriertag (1–31); null löscht ihn."
+        },
+        "storage_months": {
+          "name": "Lagerdauer (Monate)",
+          "description": "Leer lassen, um die Kategorie-Dauer oder die Gefrierschrank-Einstellung zu verwenden."
         }
       }
     },
@@ -378,6 +386,16 @@
     },
     "invalid_day": {
       "message": "Der Tag ist für diesen Monat und dieses Jahr ungültig."
+    },
+    "invalid_storage_months": {
+      "message": "Geben Sie eine ganze Monatszahl von 1 bis 120 ein."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_expiry": {
+        "name": "Nächstes Ablaufdatum"
+      }
     }
   }
 }

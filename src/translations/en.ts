@@ -1,4 +1,14 @@
 export const en: Record<string, string> = {
+  total_items: "Total: {items}",
+  storage_months: "Storage duration (months)",
+  storage_months_hint: "Leave blank to use the category duration, then the freezer setting.",
+  err_invalid_storage_months: "Enter a whole number of months from 1 to 120.",
+  next_expiry: "Next expiry",
+  no_upcoming_expiry: "No upcoming expiry",
+  estimated_date: "Estimated date: freezing day unknown",
+  expired_count: "{count} package(s) already expired",
+  expiry: "Expiry",
+
   freezing_date: "Freezing date",
   freezing_date_hint: "Choose a full date, or keep only the month and year.",
   // Tile / list

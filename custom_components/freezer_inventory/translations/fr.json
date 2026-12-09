@@ -152,6 +152,10 @@
         "category_id": {
           "name": "Catégorie",
           "description": "Catégorie facultative pour un produit saisi librement. Les produits prédéfinis conservent leur catégorie."
+        },
+        "storage_months": {
+          "name": "Durée de conservation (mois)",
+          "description": "Laissez vide pour utiliser la durée de la catégorie, puis celle du congélateur."
         }
       }
     },
@@ -256,6 +260,10 @@
         "day": {
           "name": "Jour de congélation",
           "description": "Jour de congélation facultatif (1–31) ; null efface le jour."
+        },
+        "storage_months": {
+          "name": "Durée de conservation (mois)",
+          "description": "Laissez vide pour utiliser la durée de la catégorie, puis celle du congélateur."
         }
       }
     },
@@ -378,6 +386,16 @@
     },
     "invalid_day": {
       "message": "Le jour est invalide pour ce mois et cette année."
+    },
+    "invalid_storage_months": {
+      "message": "Saisissez un nombre entier de mois entre 1 et 120."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_expiry": {
+        "name": "Prochaine expiration"
+      }
     }
   }
 }

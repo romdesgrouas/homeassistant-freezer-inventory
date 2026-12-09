@@ -94,6 +94,7 @@ export interface AddItemData {
   product_id?: string;
   product_name?: string;
   category_id?: string;
+  storage_months?: number | null;
   day?: number | null;
   month: number;
   year: number;

@@ -4,6 +4,8 @@ import type { Category, FreezerItem } from "../types";
 import type { LocalizeFunc } from "../localize";
 import {
   ageInMonths,
+  expiryDate,
+  formatExpiryDate,
   formatDate,
   formatWeight,
   itemCountText,
@@ -40,13 +42,39 @@ export class FiListView extends LitElement {
     }
   }
 
+  private _clockTimer?: ReturnType<typeof setInterval>;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._clockTimer = setInterval(() => this.requestUpdate(), 60_000);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearInterval(this._clockTimer);
+  }
+
+  private _expiry(item: FreezerItem): Date {
+    return expiryDate(item, item.storage_months ?? this._categoryFor(item)?.max_months ?? this.oldMonths);
+  }
+
+  private get _expirySummary() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dated = this.items.map(item => ({ item, date: this._expiry(item) }));
+    const next = dated.filter(row => row.date >= today).sort((a, b) => a.date.getTime() - b.date.getTime())[0];
+    return { next, expired: dated.filter(row => row.date < today).length };
+  }
+
   private _ageClass(item: FreezerItem): string {
     const category = item.category_id
       ? this.categories.find((c) => c.id === item.category_id)
       : undefined;
-    const threshold = category?.max_months ?? this.oldMonths;
+    const threshold = item.storage_months ?? category?.max_months ?? this.oldMonths;
     const age = ageInMonths(item);
-    if (age >= threshold) return "danger";
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (this._expiry(item) <= today) return "danger";
     if (age >= Math.ceil(threshold / 2)) return "warn";
     return "";
   }
@@ -149,8 +177,16 @@ export class FiListView extends LitElement {
     }
 
     const chips = this._filterChips;
+    const expiry = this._expirySummary;
     const l = this.localize;
     return html`
+      <div class="expiry-summary">
+        ${expiry.next
+          ? html`${l("next_expiry")}: <strong>${formatExpiryDate(expiry.next.date)}</strong> · ${expiry.next.item.product_name}
+              ${expiry.next.item.day == null ? html`<span> (${l("estimated_date")})</span>` : nothing}`
+          : l("no_upcoming_expiry")}
+        ${expiry.expired ? html`<div class="expired-count">${l("expired_count", { count: expiry.expired })}</div>` : nothing}
+      </div>
       <div class="toolbar">
         ${chips.length > 1
           ? html`
@@ -323,6 +359,7 @@ export class FiListView extends LitElement {
             ${this.showNote && item.note
               ? html`<span class="item-note"> · ${item.note}</span>`
               : nothing}
+            <span class="item-note"> · ${this.localize("expiry")}: ${formatExpiryDate(this._expiry(item))}${item.day == null ? ` (${this.localize("estimated_date")})` : ""}</span>
             <span class="row-id">${shortId(item.id)}</span>
           </span>
         </span>
@@ -338,6 +375,17 @@ export class FiListView extends LitElement {
   static styles = [
     sharedStyles,
     css`
+      .expiry-summary {
+        margin-bottom: 12px;
+        padding: 12px;
+        border: 1px solid var(--fi-divider);
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      .expired-count {
+        margin-top: 6px;
+        color: var(--error-color, #db4437);
+      }
       .toolbar {
         display: flex;
         align-items: flex-start;

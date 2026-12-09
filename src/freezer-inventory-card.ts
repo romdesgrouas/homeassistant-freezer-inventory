@@ -46,7 +46,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.6";
+const CARD_VERSION = "1.7.7";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -422,6 +422,7 @@ class FreezerInventoryCard extends LitElement {
         () =>
           ws.updateItem(this.hass!, this._freezerId, item.id, {
             product_name: result.product_name,
+            storage_months: result.storage_months,
             day: result.day,
             month: result.month,
             year: result.year,
@@ -442,6 +443,7 @@ class FreezerInventoryCard extends LitElement {
         product_id: this._customProduct ? undefined : this._pickedProduct?.id,
         product_name: result.product_name,
         category_id: result.category_id,
+        storage_months: result.storage_months,
         day: result.day,
         month: result.month,
         year: result.year,
@@ -483,6 +485,7 @@ class FreezerInventoryCard extends LitElement {
             product_name: result.product_name,
             category_id: category?.id ?? null,
             category_name: category?.name ?? null,
+            storage_months: result.storage_months,
             day: result.day,
             month: result.month,
             year: result.year,
@@ -954,7 +957,12 @@ class FreezerInventoryCard extends LitElement {
           tabindex="-1"
         >
           <div class="dialog-header">
-            <h1 class="dialog-title">${name}</h1>
+            <div class="dialog-heading">
+              <h1 class="dialog-title">${name}</h1>
+              <div class="dialog-total" aria-live="polite" aria-atomic="true">
+                ${l("total_items", { items: itemCountText(l, this._items.length) })}
+              </div>
+            </div>
             <button
               class="close-btn"
               aria-label=${l("close")}
@@ -1096,6 +1104,17 @@ class FreezerInventoryCard extends LitElement {
         gap: 12px;
         padding: 14px 20px 10px;
         border-bottom: 1px solid var(--fi-divider);
+      }
+
+      .dialog-heading {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .dialog-total {
+        margin-top: 3px;
+        font-size: 14px;
+        color: var(--fi-secondary);
       }
 
       .dialog-title {

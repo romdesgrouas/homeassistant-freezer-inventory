@@ -34,6 +34,7 @@ export interface FreezerItem {
   product_name: string;
   category_id: string | null;
   category_name: string | null;
+  storage_months?: number | null;
   day?: number | null;
   month: number;
   year: number;

@@ -81,3 +81,16 @@ export function ageInMonths(
     (now.getFullYear() - item.year) * 12 + (now.getMonth() + 1 - item.month)
   );
 }
+
+
+/** Calendar-month arithmetic shared with the backend (no UTC conversion). */
+export function expiryDate(item: FreezerItem, months: number): Date {
+  const target = new Date(item.year, item.month - 1 + months, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(item.day ?? 1, lastDay));
+  return target;
+}
+
+export function formatExpiryDate(date: Date): string {
+  return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${date.getFullYear()}`;
+}
