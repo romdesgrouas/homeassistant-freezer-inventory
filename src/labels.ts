@@ -85,6 +85,7 @@ interface TextLine {
   text: string;
   size: number;
   bold: boolean;
+  ascent: number;
   x: number;
   y: number;
 }
@@ -94,22 +95,24 @@ export function textLabelLayout(
   item: FreezerItem, l: LocalizeFunc, width: number, height: number
 ): TextLine[] {
   const ctx = document.createElement("canvas").getContext("2d")!;
-  const pad = 3 * PX_PER_MM; // Fixed 3 mm safe area on all four sides.
+  const pad = 4 * PX_PER_MM; // Fixed 4 mm safe area on all four sides.
   const available = width - 2 * pad;
   const font = (size: number, bold: boolean) =>
     `${bold ? "700" : "400"} ${size}px Arial, sans-serif`;
   const wrap = (text: string, size: number, bold: boolean): string[] => {
     ctx.font = font(size, bold);
+    // Reserve room for the heavier outline as well as glyph overhang.
+    const textWidth = available - (bold ? size * 0.045 : 0) - 2;
     const lines: string[] = [];
     let line = "";
     for (const word of text.trim().split(/\s+/)) {
-      if (line && ctx.measureText(`${line} ${word}`).width > available) {
+      if (line && ctx.measureText(`${line} ${word}`).width > textWidth) {
         lines.push(line);
         line = "";
       }
       // Even a long unbroken product name is kept in full.
       for (const char of (line ? " " : "") + word) {
-        if (line && ctx.measureText(line + char).width > available) {
+        if (line && ctx.measureText(line + char).width > textWidth) {
           lines.push(line);
           line = "";
         }
@@ -131,13 +134,18 @@ export function textLabelLayout(
     const add = (text: string, scale: number, bold: boolean, gap: number) => {
       if (!text) return;
       wrap(text, size * scale, bold).forEach((line, i) =>
-        rows.push({ text: line, size: size * scale, bold, gap: i ? size * 0.06 : gap }));
+        rows.push({ text: line, size: size * scale, bold, gap: i ? size * 0.015 : gap }));
     };
     add(item.product_name, 1, true, 0);
-    add(amounts.join(" · "), 0.82, true, size * 0.22);
-    add(formatDate(item), 0.52, false, size * 0.26);
+    add(amounts.join(" · "), 0.82, true, size * 0.14);
+    add(formatDate(item), 0.52, false, size * 0.16);
     add(item.note, 0.38, false, size * 0.16);
-    total = rows.reduce((sum, row) => sum + row.size * 1.08 + row.gap, 0);
+    total = rows.reduce((sum, row) => {
+      ctx.font = font(row.size, row.bold);
+      const metrics = ctx.measureText(row.text);
+      const outline = row.bold ? row.size * 0.045 : 0;
+      return sum + metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + outline + row.gap;
+    }, 0);
     if (total <= height - 2 * pad) break;
     size *= 0.94;
   } while (size > 0.5);
@@ -145,8 +153,16 @@ export function textLabelLayout(
   return rows.map(row => {
     y += row.gap;
     ctx.font = font(row.size, row.bold);
-    const line = { ...row, x: (width - ctx.measureText(row.text).width) / 2, y };
-    y += row.size * 1.08;
+    const metrics = ctx.measureText(row.text);
+    const outline = row.bold ? row.size * 0.045 : 0;
+    const inkWidth = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
+    const line = {
+      ...row,
+      x: (width - inkWidth) / 2 + metrics.actualBoundingBoxLeft,
+      y,
+      ascent: metrics.actualBoundingBoxAscent + outline / 2,
+    };
+    y += metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + outline;
     return line;
   });
 }
@@ -162,10 +178,18 @@ export function drawTextLabelCanvas(
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#000";
-  ctx.textBaseline = "top";
+  ctx.textBaseline = "alphabetic";
   for (const line of textLabelLayout(item, l, canvas.width, canvas.height)) {
     ctx.font = `${line.bold ? "700" : "400"} ${line.size}px Arial, sans-serif`;
-    ctx.fillText(line.text, line.x, line.y);
+    if (line.bold) {
+      // A consistent heavy weight on phones and desktops, without relying
+      // on a locally installed Black font or thickening the date.
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = line.size * 0.045;
+      ctx.lineJoin = "round";
+      ctx.strokeText(line.text, line.x, line.y + line.ascent);
+    }
+    ctx.fillText(line.text, line.x, line.y + line.ascent);
   }
   return canvas;
 }
