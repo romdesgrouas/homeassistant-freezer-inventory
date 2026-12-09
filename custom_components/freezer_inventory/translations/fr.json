@@ -394,7 +394,7 @@
   "entity": {
     "sensor": {
       "next_expiry": {
-        "name": "Prochaine expiration"
+        "name": "À consommer en priorité"
       }
     }
   }

@@ -53,21 +53,40 @@ class ExpiryTests(unittest.IsolatedAsyncioTestCase):
         legacy.pop("storage_months")
         self.assertIsNone(FreezerItem.from_dict(legacy).storage_months)
 
-    async def test_next_upcoming_expired_today_empty_and_removal(self):
+    async def test_priority_expired_today_future_and_empty(self):
         self.assertIsNone(self.c.expiry_summary("main_freezer")["next_expiry_date"])
         expired = await self.add(month=10, storage_months=1)
         today = await self.add(storage_months=1)
         future = await self.add(storage_months=2)
         summary = self.c.expiry_summary("main_freezer")
         self.assertEqual(summary["expired_item_count"], 1)
+        self.assertEqual(summary["next_expiry_date"], "2026-11-09")
+        self.assertEqual(summary["next_expiry_item"]["id"], expired.id)
+        self.assertTrue(summary["next_expiry_item"]["expired"])
+        await self.c.async_remove_item("main_freezer", expired.id)
+        summary = self.c.expiry_summary("main_freezer")
         self.assertEqual(summary["next_expiry_date"], "2026-12-09")
+        self.assertFalse(summary["next_expiry_item"]["expired"])
         await self.c.async_remove_item("main_freezer", today.id)
         self.assertEqual(self.c.expiry_summary("main_freezer")["next_expiry_date"], "2027-01-09")
         await self.c.async_update_item("main_freezer", future.id, storage_months=3)
         self.assertEqual(self.c.expiry_summary("main_freezer")["next_expiry_date"], "2027-02-09")
         await self.c.async_remove_item("main_freezer", future.id)
         self.assertIsNone(self.c.expiry_summary("main_freezer")["next_expiry_date"])
-        self.assertEqual(self.c.expiry_summary("main_freezer")["expired_item_count"], 1)
+        self.assertEqual(self.c.expiry_summary("main_freezer")["expired_item_count"], 0)
+
+    async def test_cocorico_screenshot_regression(self):
+        await self.add(product_name="Aiguillettes de poulet", month=12, year=2026, storage_months=10)
+        expired = await self.add(product_name="cocorico", day=None, month=11, year=2026, storage_months=1)
+        summary = self.c.expiry_summary("main_freezer")
+        self.assertEqual(summary["next_expiry_date"], "2026-12-01")
+        self.assertEqual(summary["next_expiry_item"]["name"], "cocorico")
+        self.assertTrue(summary["next_expiry_item"]["estimated"])
+        self.assertTrue(summary["next_expiry_item"]["expired"])
+        self.assertEqual(summary["expired_item_count"], 1)
+        self.assertEqual(FreezerNextExpirySensor(self.c, "entry", self.c.freezers()[0]).native_value, date(2026, 12, 1))
+        await self.c.async_remove_item("main_freezer", expired.id)
+        self.assertEqual(self.c.expiry_summary("main_freezer")["next_expiry_date"], "2027-10-09")
 
     async def test_validation_is_atomic(self):
         item = await self.add(storage_months=3)
@@ -99,7 +118,8 @@ class ExpiryTests(unittest.IsolatedAsyncioTestCase):
         sensor = FreezerNextExpirySensor(self.c, "entry", self.c.freezers()[0])
         self.assertEqual(sensor.native_value, date(2026, 12, 9))
         with patch("custom_components.freezer_inventory.coordinator.dt_util.now", return_value=datetime(2026, 12, 10, 0, 0, 1, tzinfo=timezone.utc)):
-            self.assertEqual(sensor.native_value, date(2027, 1, 9))
+            self.assertEqual(sensor.native_value, date(2026, 12, 9))
+            self.assertTrue(sensor.extra_state_attributes["next_expiry_item"]["expired"])
             self.assertEqual(sensor.extra_state_attributes["expired_item_count"], 1)
         sensor.async_write_ha_state = MagicMock()
         sensor._midnight_update(datetime.now())

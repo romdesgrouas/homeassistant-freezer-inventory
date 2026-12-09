@@ -1,11 +1,20 @@
 // Deutsch (Österreich)
 export const de_at: Record<string, string> = {
+  remaining_expired: "Abgelaufen",
+  remaining_today: "Läuft heute ab",
+  remaining_under_month: "< 1 Monat übrig",
+  remaining_one_month: "1 Monat übrig",
+  remaining_months: "{months} Monate übrig",
+  remaining_group_hint: "Restzeit der zuerst ablaufenden Packung",
+
+  expired_since: "Abgelaufen seit {date}",
+  expires_on: "Ablaufdatum {date}",
   total_items: "Gesamt: {items}",
   storage_months: "Lagerdauer (Monate)",
   storage_months_hint: "Leer lassen, um die Kategorie-Dauer oder die Gefrierschrank-Einstellung zu verwenden.",
   err_invalid_storage_months: "Geben Sie eine ganze Monatszahl von 1 bis 120 ein.",
-  next_expiry: "Nächstes Ablaufdatum",
-  no_upcoming_expiry: "Kein bevorstehendes Ablaufdatum",
+  next_expiry: "Zuerst verbrauchen",
+  no_upcoming_expiry: "Kein Artikel zum Verbrauchen",
   estimated_date: "Geschätzt: Einfriertag unbekannt",
   expired_count: "{count} Packung(en) bereits abgelaufen",
   expiry: "Ablaufdatum",

@@ -394,7 +394,7 @@
   "entity": {
     "sensor": {
       "next_expiry": {
-        "name": "Next expiry"
+        "name": "Use first"
       }
     }
   }

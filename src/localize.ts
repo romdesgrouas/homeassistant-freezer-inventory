@@ -94,3 +94,27 @@ export function expiryDate(item: FreezerItem, months: number): Date {
 export function formatExpiryDate(date: Date): string {
   return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${date.getFullYear()}`;
 }
+
+
+/** Calendar months remaining; thresholds are inclusive at one and two months. */
+export function storageRemaining(expiry: Date, now: Date = new Date()): {
+  months: number; status: "success" | "warn" | "danger"; expired: boolean;
+} {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(expiry.getFullYear(), expiry.getMonth(), expiry.getDate());
+  const addMonths = (months: number) => {
+    const date = new Date(today.getFullYear(), today.getMonth() + months, 1);
+    const last = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    date.setDate(Math.min(today.getDate(), last));
+    return date;
+  };
+  if (end < today) return { months: 0, status: "danger", expired: true };
+  let whole = (end.getFullYear() - today.getFullYear()) * 12 + end.getMonth() - today.getMonth();
+  if (addMonths(whole) > end) whole -= 1;
+  const ordinal = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const start = addMonths(whole);
+  const next = addMonths(whole + 1);
+  const months = whole + (ordinal(end) - ordinal(start)) / (ordinal(next) - ordinal(start));
+  const status = end < addMonths(1) ? "danger" : end <= addMonths(2) ? "warn" : "success";
+  return { months, status, expired: false };
+}

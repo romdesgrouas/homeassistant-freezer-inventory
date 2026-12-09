@@ -3,7 +3,7 @@ import { property, state } from "lit/decorators.js";
 import type { CardConfig, Category, FreezerItem } from "../types";
 import type { LocalizeFunc } from "../localize";
 import {
-  ageInMonths,
+  storageRemaining,
   expiryDate,
   formatExpiryDate,
   formatDate,
@@ -63,21 +63,21 @@ export class FiListView extends LitElement {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const dated = this.items.map(item => ({ item, date: this._expiry(item) }));
-    const next = dated.filter(row => row.date >= today).sort((a, b) => a.date.getTime() - b.date.getTime())[0];
-    return { next, expired: dated.filter(row => row.date < today).length };
+    const next = dated.sort((a, b) => a.date.getTime() - b.date.getTime())[0];
+    return { next, overdue: next != null && next.date < today, expired: dated.filter(row => row.date < today).length };
   }
 
-  private _ageClass(item: FreezerItem): string {
-    const category = item.category_id
-      ? this.categories.find((c) => c.id === item.category_id)
-      : undefined;
-    const threshold = item.storage_months ?? category?.max_months ?? this.oldMonths;
-    const age = ageInMonths(item);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (this._expiry(item) <= today) return "danger";
-    if (age >= Math.ceil(threshold / 2)) return "warn";
-    return "";
+  private _remainingText(expiry: Date): string {
+    const remaining = storageRemaining(expiry);
+    if (remaining.expired) return this.localize("remaining_expired");
+    if (remaining.months === 0) return this.localize("remaining_today");
+    if (remaining.months < 1) return this.localize("remaining_under_month");
+    // Round up to a tenth so a green badge (>2) never misleadingly says 2.
+    const months = Math.ceil((remaining.months - 1e-8) * 10) / 10;
+    if (months === 1) return this.localize("remaining_one_month");
+    return this.localize("remaining_months", {
+      months: months.toLocaleString(this.language.replace("_", "-"), { maximumFractionDigits: 1 }),
+    });
   }
 
   private _categoryFor(item: FreezerItem): Category | undefined {
@@ -116,11 +116,8 @@ export class FiListView extends LitElement {
         weight: number;
         pieces: number;
         earliestExpiry: number;
-        worstAge: number;
-        worstClass: string;
       }
     >();
-    const rank = (cls: string) => (cls === "danger" ? 2 : cls === "warn" ? 1 : 0);
     for (const item of this._visibleItems) {
       const key = item.product_name.trim().toLocaleLowerCase();
       let group = groups.get(key);
@@ -131,8 +128,6 @@ export class FiListView extends LitElement {
           weight: 0,
           pieces: 0,
           earliestExpiry: Infinity,
-          worstAge: 0,
-          worstClass: "",
         };
         groups.set(key, group);
       }
@@ -140,10 +135,6 @@ export class FiListView extends LitElement {
       group.earliestExpiry = Math.min(group.earliestExpiry, this._expiry(item).getTime());
       group.weight += item.weight ?? 0;
       group.pieces += item.pieces ?? 0;
-      const age = ageInMonths(item);
-      const cls = this._ageClass(item);
-      if (rank(cls) > rank(group.worstClass)) group.worstClass = cls;
-      if (age > group.worstAge) group.worstAge = age;
     }
     return [...groups.entries()]
       .map(([key, group]) => ({ key, ...group }))
@@ -190,9 +181,10 @@ export class FiListView extends LitElement {
     const expiry = this._expirySummary;
     const l = this.localize;
     return html`
-      <div class="expiry-summary">
+      <div class="expiry-summary ${expiry.overdue ? "overdue" : ""}">
         ${expiry.next
-          ? html`${l("next_expiry")}: <strong>${formatExpiryDate(expiry.next.date)}</strong> · ${expiry.next.item.product_name}
+          ? html`${l("next_expiry")}: <strong>${expiry.next.item.product_name}</strong> ·
+              <span class="priority-date">${l(expiry.overdue ? "expired_since" : "expires_on", { date: formatExpiryDate(expiry.next.date) })}</span>
               ${expiry.next.item.day == null ? html`<span> (${l("estimated_date")})</span>` : nothing}`
           : l("no_upcoming_expiry")}
         ${expiry.expired ? html`<div class="expired-count">${l("expired_count", { count: expiry.expired })}</div>` : nothing}
@@ -284,11 +276,12 @@ export class FiListView extends LitElement {
     items: FreezerItem[];
     weight: number;
     pieces: number;
-    worstAge: number;
-    worstClass: string;
+    earliestExpiry: number;
   }) {
     const l = this.localize;
     const category = this._categoryFor(group.items[0]);
+    const expiry = new Date(group.earliestExpiry);
+    const remaining = storageRemaining(expiry);
     const expanded = this._expanded.has(group.key);
     const parts: string[] = [];
     if (group.weight > 0) parts.push(formatWeight(group.weight, this.language));
@@ -296,7 +289,7 @@ export class FiListView extends LitElement {
     parts.push(itemCountText(l, group.items.length));
     return html`
       <button
-        class="item-row group-row ${group.worstClass}"
+        class="item-row group-row ${remaining.status}"
         role="listitem"
         aria-expanded=${expanded}
         @click=${() => {
@@ -307,8 +300,8 @@ export class FiListView extends LitElement {
         }}
       >
         <span
-          class="avatar ${group.worstClass}"
-          style=${group.worstClass ? "" : avatarStyle(category?.color)}
+          class="avatar ${remaining.status}"
+          style=${remaining.status ? "" : avatarStyle(category?.color)}
         >
           ${iconTemplate(category?.icon, "mdi:snowflake")}
         </span>
@@ -316,11 +309,9 @@ export class FiListView extends LitElement {
           <span class="item-name">${group.name}</span>
           <span class="item-sub">${parts.join(" · ")}</span>
         </span>
-        ${group.worstClass
-          ? html`<span class="age-badge ${group.worstClass}"
-              >${l("months_old", { months: group.worstAge })}</span
-            >`
-          : nothing}
+        <span class="age-badge ${remaining.status}" title=${l("remaining_group_hint")}>
+          ${this._remainingText(expiry)}
+        </span>
         <ha-icon
           class="chevron"
           icon=${expanded ? "mdi:chevron-up" : "mdi:chevron-down"}
@@ -337,8 +328,9 @@ export class FiListView extends LitElement {
   }
 
   private _renderRow(item: FreezerItem, nested = false) {
-    const ageClass = this._ageClass(item);
-    const age = ageInMonths(item);
+    const expiry = this._expiry(item);
+    const remaining = storageRemaining(expiry);
+    const ageClass = remaining.status;
     const category = this._categoryFor(item);
     const amountParts: string[] = [];
     if (item.weight != null) {
@@ -373,11 +365,9 @@ export class FiListView extends LitElement {
             <span class="row-id">${shortId(item.id)}</span>
           </span>
         </span>
-        ${ageClass
-          ? html`<span class="age-badge ${ageClass}"
-              >${this.localize("months_old", { months: age })}</span
-            >`
-          : nothing}
+        <span class="age-badge ${ageClass}" title=${item.day == null ? this.localize("estimated_date") : formatExpiryDate(expiry)}>
+          ${this._remainingText(expiry)}
+        </span>
       </button>
     `;
   }
@@ -391,6 +381,10 @@ export class FiListView extends LitElement {
         border: 1px solid var(--fi-divider);
         border-radius: 10px;
         font-size: 14px;
+      }
+      .overdue .priority-date {
+        color: var(--error-color, #db4437);
+        font-weight: 600;
       }
       .expired-count {
         margin-top: 6px;
@@ -493,6 +487,7 @@ export class FiListView extends LitElement {
         background: color-mix(in srgb, var(--fi-accent) 6%, transparent);
       }
 
+      .item-row.success::before,
       .item-row.warn::before,
       .item-row.danger::before {
         content: "";
@@ -502,6 +497,10 @@ export class FiListView extends LitElement {
         bottom: 8px;
         width: 4px;
         border-radius: 2px;
+      }
+
+      .item-row.success::before {
+        background: var(--fi-success);
       }
 
       .item-row.warn::before {
@@ -557,6 +556,12 @@ export class FiListView extends LitElement {
         font-weight: 700;
         padding: 4px 10px;
         border-radius: 12px;
+      }
+
+      .avatar.success,
+      .age-badge.success {
+        background: color-mix(in srgb, var(--fi-success) 16%, transparent);
+        color: var(--fi-success);
       }
 
       .age-badge.warn {

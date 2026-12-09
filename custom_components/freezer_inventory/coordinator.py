@@ -295,14 +295,14 @@ class FreezerInventoryCoordinator:
     def expiry_summary(self, freezer_id: str) -> dict[str, Any]:
         today = dt_util.now().date()
         dated = [(self.item_expiry_date(item), item) for item in self._get_freezer(freezer_id).items]
-        upcoming = sorted((pair for pair in dated if pair[0] >= today), key=lambda pair: (pair[0], pair[1].sort_key))
-        next_item = upcoming[0] if upcoming else None
+        next_item = min(dated, key=lambda pair: (pair[0], pair[1].sort_key), default=None)
         return {
             "next_expiry_date": next_item[0].isoformat() if next_item else None,
             "next_expiry_item": {
                 "id": next_item[1].id,
                 "name": next_item[1].product_name,
                 "estimated": next_item[1].day is None,
+                "expired": next_item[0] < today,
             } if next_item else None,
             "expired_item_count": sum(expiry < today for expiry, _ in dated),
         }

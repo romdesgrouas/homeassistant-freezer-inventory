@@ -120,7 +120,7 @@ class FreezerWeightSensor(FreezerSensorBase):
 
 
 class FreezerNextExpirySensor(FreezerSensorBase):
-    """Next upcoming date; past dates are counted separately."""
+    """Earliest expiry among remaining packages, including past dates."""
 
     _attr_device_class = SensorDeviceClass.DATE
     _attr_icon = "mdi:calendar-clock"
