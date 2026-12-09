@@ -1,6 +1,6 @@
 {
   "name": "freezer-inventory-card",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Lovelace card for the Freezer Inventory Home Assistant integration",
   "license": "MIT",
   "type": "module",
