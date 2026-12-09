@@ -23,7 +23,7 @@ A custom Home Assistant integration + Lovelace card for tracking individual pack
 
 ## Features
 
-- 📦 **Every package is a separate item** — product, freeze month/year, optional weight **and/or piece count**, note
+- 📦 **Every package is a separate item** — product, freeze month/year, optional freezing day, optional weight **and/or piece count**, note
 - 👆 **Touch-first UI** — large tiles, 56–72 px rows, tablet mode, built-in popups (no Browser Mod / Bubble Card)
 - ➕ **Fast adding** — category-grouped product tiles with emoji icons, weight quick-picks, multiple packages at once
 - ➖ **Smart removal** — remove all / half / a specific weight or number of pieces, with confirmation and **undo**
@@ -35,7 +35,7 @@ A custom Home Assistant integration + Lovelace card for tracking individual pack
 - 🏷️ **QR labels** — print labels (single or all at once) with a QR code, scan them with the camera to open the item instantly
 - 💾 **Export / import** — full data export and merge/replace import in the integration options
 - 💾 **Persistent storage** — data lives in `.storage/`, survives restarts, included in HA backups
-- 🌍 **Czech, English, German & Austrian German** — language selected in the integration, independent of the HA language
+- 🌍 **Czech, English, French, German & Austrian German** — language selected in the integration, independent of the HA language
 - 🏪 **One-repo HACS install** — the card resource registers automatically
 
 ## Screenshots
@@ -128,9 +128,9 @@ show_note: true
 sort: oldest_first     # oldest_first | newest_first
 group_by: items        # items (packages) | products (summary per product)
 old_months: 6          # highlight threshold override
-language: en           # cs | en | de | de_at (defaults to the integration language)
+language: en           # cs | en | fr | de | de_at (defaults to the integration language)
 auto_close: 60         # close the popup after N seconds of inactivity
-label_format: a4       # a4 | 50x30 | 40x30 | 40x12 | 30x15 | any "WxH" in mm
+label_format: a4       # a4 | 50x30 | 40x30 | 40x30-text | 40x12 | 30x15 | any "WxH" in mm
 label_action: print    # print (system dialog) | image (PNG) | niimbot (direct print)
 label_printer: ""      # niimbot only: device_id (only needed with multiple printers)
 label_font: ""         # niimbot only: TTF name from www/fonts (for special glyphs)
@@ -177,6 +177,7 @@ data:
   product_id: chicken_breast
   month: 7
   year: 2026
+  day: 15             # optional; omit when only month/year is known
   weight: 1200
   pieces: 6
   quantity: 2
@@ -225,3 +226,11 @@ This is a community project — bug reports, feature ideas, translations and pul
 ## License
 
 [MIT](LICENSE)
+
+### Optional freezing day
+
+The add/edit form accepts an optional day in addition to the month and year. Leave it empty when the exact day is unknown. Dates are checked against the selected month and year, including leap years. Existing entries keep their month/year precision. Lists and labels show `DD/MM/YYYY` when a day is provided, otherwise `MM/YYYY`. In `update_item`, pass `day: null` to clear the day.
+
+To use French, select **Français** in the integration options or set `language: fr` on the card. Default products and categories are created in French for new installations; an existing catalog can be reset from the product manager after changing the integration language. Resetting the catalog keeps existing freezer items.
+
+Use `label_format: 40x30-text` for a 40 × 30 mm label with centered text and no QR code: the complete product name (wrapped only when necessary), weight/pieces in bold, then the freezing date and optional note. All existing formats retain their original QR layout. PNG and browser printing use the same measured layout; direct Niimbot printing uses the printer font, so text metrics and boldness can differ.

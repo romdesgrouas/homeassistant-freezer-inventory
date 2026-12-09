@@ -31,6 +31,8 @@ export const cs: Record<string, string> = {
   weight: "Hmotnost",
   original_weight: "Původní hmotnost",
   optional: "nepovinné",
+  day: "Den zmrazení",
+  err_invalid_day: "Den není platný pro tento měsíc a rok.",
   month: "Měsíc",
   year: "Rok",
   note: "Poznámka",

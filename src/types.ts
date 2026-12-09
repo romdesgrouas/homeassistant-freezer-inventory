@@ -34,6 +34,7 @@ export interface FreezerItem {
   product_name: string;
   category_id: string | null;
   category_name: string | null;
+  day?: number | null;
   month: number;
   year: number;
   weight: number | null;
@@ -97,7 +98,7 @@ export interface CardConfig {
   /** Default list view: individual packages or a per-product summary. */
   group_by?: "items" | "products";
   old_months?: number;
-  language?: "cs" | "en" | "de" | "de_at";
+  language?: "cs" | "en" | "de" | "de_at" | "fr";
   /** Close the popup after this many seconds of inactivity (0/unset = off). */
   auto_close?: number;
   /** Label size: "a4" sheet (default) or "<W>x<H>" in mm, e.g. "50x30". */
@@ -168,6 +169,7 @@ export interface Stats {
     avg_age_months: number | null;
     oldest_item: {
       name: string;
+      day?: number | null;
       month: number;
       year: number;
       weight: number | null;

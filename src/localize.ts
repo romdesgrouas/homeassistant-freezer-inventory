@@ -1,10 +1,11 @@
 import { cs } from "./translations/cs";
 import { de } from "./translations/de";
 import { de_at } from "./translations/de_at";
+import { fr } from "./translations/fr";
 import { en } from "./translations/en";
 import type { FreezerItem } from "./types";
 
-const DICTS: Record<string, Record<string, string>> = { cs, en, de, de_at };
+const DICTS: Record<string, Record<string, string>> = { cs, en, de, de_at, fr };
 
 export type LocalizeFunc = (
   key: string,
@@ -32,8 +33,8 @@ export function itemCountText(localize: LocalizeFunc, count: number): string {
   return localize(key, { count });
 }
 
-export function formatDate(item: Pick<FreezerItem, "month" | "year">): string {
-  return `${String(item.month).padStart(2, "0")}/${item.year}`;
+export function formatDate(item: Pick<FreezerItem, "day" | "month" | "year">): string {
+  return `${item.day != null ? String(item.day).padStart(2, "0") + "/" : ""}${String(item.month).padStart(2, "0")}/${item.year}`;
 }
 
 /** Full label used in confirmations: "Kuřecí prsa · 06/2026 · 500 g · 6 ks". */
@@ -55,6 +56,7 @@ export function shortId(id: string): string {
 
 /** Number format locale per integration language. */
 const NUMBER_LOCALES: Record<string, string> = {
+  fr: "fr-FR",
   cs: "cs-CZ",
   en: "en-US",
   de: "de-DE",

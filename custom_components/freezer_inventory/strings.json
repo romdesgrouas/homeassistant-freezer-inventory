@@ -87,7 +87,8 @@
         "cs": "Čeština",
         "en": "English",
         "de": "Deutsch (Deutschland)",
-        "de_at": "Deutsch (Österreich)"
+        "de_at": "Deutsch (Österreich)",
+        "fr": "Français"
       }
     },
     "default_unit": {
@@ -143,6 +144,10 @@
         "pieces": {
           "name": "Pieces",
           "description": "Number of pieces in the package (optional)."
+        },
+        "day": {
+          "name": "Freezing day",
+          "description": "Optional freezing day (1–31); null clears the day."
         }
       }
     },
@@ -243,6 +248,10 @@
         "original_pieces": {
           "name": "Original pieces",
           "description": "New original number of pieces."
+        },
+        "day": {
+          "name": "Freezing day",
+          "description": "Optional freezing day (1–31); null clears the day."
         }
       }
     },
@@ -362,6 +371,9 @@
     },
     "invalid_import": {
       "message": "The data is not a valid Freezer Inventory export."
+    },
+    "invalid_day": {
+      "message": "The day is not valid for this month and year."
     }
   }
 }

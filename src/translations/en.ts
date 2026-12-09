@@ -31,6 +31,8 @@ export const en: Record<string, string> = {
   weight: "Weight",
   original_weight: "Original weight",
   optional: "optional",
+  day: "Freezing day",
+  err_invalid_day: "The day is not valid for this month and year.",
   month: "Month",
   year: "Year",
   note: "Note",

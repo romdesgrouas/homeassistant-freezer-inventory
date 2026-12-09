@@ -87,7 +87,8 @@
         "cs": "Čeština",
         "en": "English",
         "de": "Deutsch (Deutschland)",
-        "de_at": "Deutsch (Österreich)"
+        "de_at": "Deutsch (Österreich)",
+        "fr": "Français"
       }
     },
     "default_unit": {
@@ -143,6 +144,10 @@
         "pieces": {
           "name": "Kusy",
           "description": "Počet kusů v balíčku (nepovinné)."
+        },
+        "day": {
+          "name": "Den zmrazení",
+          "description": "Volitelný den zmrazení (1–31); null jej vymaže."
         }
       }
     },
@@ -243,6 +248,10 @@
         "original_pieces": {
           "name": "Původní počet kusů",
           "description": "Nový původní počet kusů."
+        },
+        "day": {
+          "name": "Den zmrazení",
+          "description": "Volitelný den zmrazení (1–31); null jej vymaže."
         }
       }
     },
@@ -362,6 +371,9 @@
     },
     "invalid_import": {
       "message": "Data nejsou platný export Freezer Inventory."
+    },
+    "invalid_day": {
+      "message": "Den není platný pro tento měsíc a rok."
     }
   }
 }

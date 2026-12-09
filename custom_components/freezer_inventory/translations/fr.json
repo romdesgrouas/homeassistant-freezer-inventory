@@ -1,0 +1,379 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inventaire du congélateur",
+        "description": "Configurez votre inventaire du congélateur. Vous pourrez tout modifier par la suite.",
+        "data": {
+          "language": "Langue de l’interface",
+          "freezer_name": "Nom du congélateur",
+          "create_defaults": "Créer les produits par défaut",
+          "default_unit": "Unité de poids par défaut"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Le nom ne doit pas être vide."
+    },
+    "abort": {
+      "single_instance_allowed": "L’inventaire du congélateur est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "settings": "Paramètres",
+          "add_freezer": "Ajouter un congélateur",
+          "edit_freezer": "Modifier ou supprimer un congélateur",
+          "export_data": "Exporter les données",
+          "import_data": "Importer des données"
+        }
+      },
+      "settings": {
+        "title": "Paramètres",
+        "data": {
+          "language": "Langue de l’interface",
+          "old_months": "Signaler les articles de plus de (mois)"
+        }
+      },
+      "add_freezer": {
+        "title": "Ajouter un congélateur",
+        "data": {
+          "name": "Nom du congélateur",
+          "icon": "Icône (emoji ou mdi:...)"
+        }
+      },
+      "edit_freezer": {
+        "title": "Choisir un congélateur",
+        "data": {
+          "freezer": "Congélateur"
+        }
+      },
+      "edit_freezer_details": {
+        "title": "Modifier {name}",
+        "data": {
+          "name": "Nom du congélateur",
+          "icon": "Icône (emoji ou mdi:...)",
+          "delete": "Supprimer ce congélateur (doit être vide)"
+        }
+      },
+      "export_data": {
+        "title": "Export terminé",
+        "description": "Les données ont été exportées vers :\n\n`{path}`\n\nLe fichier contient les catégories, les produits, les congélateurs avec tous leurs articles et l’historique de consommation."
+      },
+      "import_data": {
+        "title": "Importer des données",
+        "data": {
+          "mode": "Mode d’importation",
+          "data": "Données JSON exportées (coller le contenu du fichier)"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Le nom ne doit pas être vide.",
+      "freezer_not_empty": "Le congélateur n’est pas vide et ne peut pas être supprimé.",
+      "last_freezer": "Le dernier congélateur ne peut pas être supprimé.",
+      "invalid_json": "Le JSON est invalide.",
+      "invalid_import": "Les données ne sont pas un export valide de Freezer Inventory."
+    },
+    "abort": {
+      "not_loaded": "L’intégration n’est pas chargée."
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "cs": "Čeština",
+        "en": "English",
+        "de": "Deutsch (Deutschland)",
+        "de_at": "Deutsch (Österreich)",
+        "fr": "Français"
+      }
+    },
+    "default_unit": {
+      "options": {
+        "g": "Grammes (g)",
+        "kg": "Kilogrammes (kg)"
+      }
+    },
+    "import_mode": {
+      "options": {
+        "merge": "Fusionner avec les données actuelles",
+        "replace": "Remplacer les données actuelles"
+      }
+    }
+  },
+  "services": {
+    "add_item": {
+      "name": "Ajouter un article",
+      "description": "Ajoute un ou plusieurs sachets dans un congélateur.",
+      "fields": {
+        "freezer_id": {
+          "name": "Congélateur",
+          "description": "Identifiant du congélateur, par exemple main_freezer."
+        },
+        "product_id": {
+          "name": "Identifiant du produit",
+          "description": "Identifiant d’un produit prédéfini. Cet identifiant ou un nom de produit est requis."
+        },
+        "product_name": {
+          "name": "Nom du produit",
+          "description": "Nom libre du produit. Ce nom ou un identifiant de produit est requis."
+        },
+        "month": {
+          "name": "Mois",
+          "description": "Mois de congélation de l’article (1–12)."
+        },
+        "year": {
+          "name": "Année",
+          "description": "Année de congélation de l’article."
+        },
+        "weight": {
+          "name": "Poids",
+          "description": "Poids en grammes (facultatif)."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Note facultative."
+        },
+        "quantity": {
+          "name": "Quantité",
+          "description": "Nombre de sachets identiques à ajouter (1 par défaut)."
+        },
+        "pieces": {
+          "name": "Pièces",
+          "description": "Nombre de pièces dans le sachet (facultatif)."
+        },
+        "day": {
+          "name": "Jour de congélation",
+          "description": "Jour de congélation facultatif (1–31) ; null efface le jour."
+        }
+      }
+    },
+    "remove_item": {
+      "name": "Retirer un article",
+      "description": "Retire un article entier du congélateur.",
+      "fields": {
+        "freezer_id": {
+          "name": "Congélateur",
+          "description": "Identifiant du congélateur."
+        },
+        "item_id": {
+          "name": "Identifiant de l’article",
+          "description": "Identifiant unique de l’article."
+        }
+      }
+    },
+    "remove_half": {
+      "name": "Retirer la moitié",
+      "description": "Divise par deux le poids actuel d’un article.",
+      "fields": {
+        "freezer_id": {
+          "name": "Congélateur",
+          "description": "Identifiant du congélateur."
+        },
+        "item_id": {
+          "name": "Identifiant de l’article",
+          "description": "Identifiant unique de l’article."
+        }
+      }
+    },
+    "remove_amount": {
+      "name": "Retirer une quantité",
+      "description": "Retire un poids précis d’un article. Retirer tout le poids supprime l’article.",
+      "fields": {
+        "freezer_id": {
+          "name": "Congélateur",
+          "description": "Identifiant du congélateur."
+        },
+        "item_id": {
+          "name": "Identifiant de l’article",
+          "description": "Identifiant unique de l’article."
+        },
+        "amount": {
+          "name": "Quantité",
+          "description": "Poids à retirer en grammes."
+        },
+        "pieces": {
+          "name": "Pièces",
+          "description": "Nombre de pièces à retirer."
+        }
+      }
+    },
+    "update_item": {
+      "name": "Modifier un article",
+      "description": "Modifie uniquement les champs fournis d’un article.",
+      "fields": {
+        "freezer_id": {
+          "name": "Congélateur",
+          "description": "Identifiant du congélateur."
+        },
+        "item_id": {
+          "name": "Identifiant de l’article",
+          "description": "Identifiant unique de l’article."
+        },
+        "product_id": {
+          "name": "Identifiant du produit",
+          "description": "Nouvel identifiant de produit prédéfini."
+        },
+        "product_name": {
+          "name": "Nom du produit",
+          "description": "Nouveau nom du produit."
+        },
+        "month": {
+          "name": "Mois",
+          "description": "Nouveau mois (1–12)."
+        },
+        "year": {
+          "name": "Année",
+          "description": "Nouvelle année."
+        },
+        "weight": {
+          "name": "Poids",
+          "description": "Nouveau poids actuel en grammes."
+        },
+        "original_weight": {
+          "name": "Poids initial",
+          "description": "Nouveau poids initial en grammes."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Nouvelle note."
+        },
+        "pieces": {
+          "name": "Pièces",
+          "description": "Nouveau nombre de pièces."
+        },
+        "original_pieces": {
+          "name": "Nombre initial de pièces",
+          "description": "Nouveau nombre initial de pièces."
+        },
+        "day": {
+          "name": "Jour de congélation",
+          "description": "Jour de congélation facultatif (1–31) ; null efface le jour."
+        }
+      }
+    },
+    "move_item": {
+      "name": "Déplacer un article",
+      "description": "Déplace un article entre deux congélateurs.",
+      "fields": {
+        "item_id": {
+          "name": "Identifiant de l’article",
+          "description": "Identifiant unique de l’article."
+        },
+        "source_freezer_id": {
+          "name": "Congélateur de départ",
+          "description": "Identifiant du congélateur de départ."
+        },
+        "target_freezer_id": {
+          "name": "Congélateur de destination",
+          "description": "Identifiant du congélateur de destination."
+        }
+      }
+    },
+    "add_product": {
+      "name": "Ajouter un produit prédéfini",
+      "description": "Ajoute un produit au catalogue prédéfini.",
+      "fields": {
+        "name": {
+          "name": "Nom",
+          "description": "Nom du produit."
+        },
+        "category_id": {
+          "name": "Catégorie",
+          "description": "Identifiant d’une catégorie existante."
+        },
+        "icon": {
+          "name": "Icône",
+          "description": "Icône MDI, par exemple mdi:food-drumstick."
+        },
+        "default_weight": {
+          "name": "Poids par défaut",
+          "description": "Poids par défaut en grammes."
+        },
+        "quick_weights": {
+          "name": "Poids proposés",
+          "description": "Liste des poids proposés en grammes."
+        },
+        "ask_for_weight": {
+          "name": "Demander le poids",
+          "description": "Afficher le champ du poids lors de l’ajout de ce produit."
+        },
+        "quick_pieces": {
+          "name": "Nombres de pièces proposés",
+          "description": "Liste des nombres de pièces proposés."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "freezer_not_found": {
+      "message": "Le congélateur « {freezer_id} » n’existe pas."
+    },
+    "item_not_found": {
+      "message": "Cet article n’existe plus."
+    },
+    "item_exists": {
+      "message": "Cet article existe déjà."
+    },
+    "no_weight": {
+      "message": "Le poids de cet article n’est pas renseigné."
+    },
+    "not_enough_weight": {
+      "message": "Impossible de retirer {amount} g. Il ne reste que {weight} g."
+    },
+    "invalid_month": {
+      "message": "Le mois est invalide."
+    },
+    "invalid_year": {
+      "message": "L’année est invalide."
+    },
+    "invalid_weight": {
+      "message": "Le poids doit être un nombre positif."
+    },
+    "invalid_amount": {
+      "message": "La quantité doit être un nombre positif."
+    },
+    "invalid_name": {
+      "message": "Le nom ne doit pas être vide."
+    },
+    "invalid_quantity": {
+      "message": "La quantité est invalide."
+    },
+    "product_not_found": {
+      "message": "Le produit « {product_id} » n’existe pas."
+    },
+    "category_not_found": {
+      "message": "La catégorie « {category_id} » n’existe pas."
+    },
+    "duplicate_id": {
+      "message": "Cet identifiant est déjà utilisé."
+    },
+    "missing_product": {
+      "message": "Un produit ou un nom de produit est requis."
+    },
+    "no_pieces": {
+      "message": "Le nombre de pièces de cet article n’est pas renseigné."
+    },
+    "not_enough_pieces": {
+      "message": "Impossible de retirer {pieces} pièces. Il n’en reste que {count}."
+    },
+    "invalid_pieces": {
+      "message": "Le nombre de pièces est invalide."
+    },
+    "freezer_not_empty": {
+      "message": "Le congélateur « {name} » n’est pas vide et ne peut pas être supprimé."
+    },
+    "last_freezer": {
+      "message": "Le dernier congélateur ne peut pas être supprimé."
+    },
+    "invalid_import": {
+      "message": "Les données ne sont pas un export valide de Freezer Inventory."
+    },
+    "invalid_day": {
+      "message": "Le jour est invalide pour ce mois et cette année."
+    }
+  }
+}

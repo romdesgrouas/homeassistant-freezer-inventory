@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -34,6 +34,7 @@ from .const import (
     ERR_FREEZER_NOT_FOUND,
     ERR_INVALID_AMOUNT,
     ERR_INVALID_IMPORT,
+    ERR_INVALID_DAY,
     ERR_INVALID_MONTH,
     ERR_INVALID_NAME,
     ERR_INVALID_QUANTITY,
@@ -295,6 +296,7 @@ class FreezerInventoryCoordinator:
                 {
                     "id": oldest.id,
                     "name": oldest.product_name,
+                    "day": oldest.day,
                     "month": oldest.month,
                     "year": oldest.year,
                     "weight": oldest.weight,
@@ -409,6 +411,19 @@ class FreezerInventoryCoordinator:
     # ------------------------------------------------------------------
     # Item mutations
 
+    @staticmethod
+    def _validate_day(day: Any, month: int, year: int) -> int | None:
+        if day is None:
+            return None
+        try:
+            if isinstance(day, bool) or int(day) != float(day):
+                raise ValueError
+            day = int(day)
+            date(year, month, day)
+        except (TypeError, ValueError, OverflowError):
+            raise InventoryError(ERR_INVALID_DAY) from None
+        return day
+
     async def async_add_item(
         self,
         freezer_id: str,
@@ -417,6 +432,7 @@ class FreezerInventoryCoordinator:
         product_name: str | None = None,
         month: Any,
         year: Any,
+        day: Any = None,
         weight: Any = None,
         pieces: Any = None,
         note: str = "",
@@ -427,6 +443,7 @@ class FreezerInventoryCoordinator:
             freezer = self._get_freezer(freezer_id)
             month = self._validate_month(month)
             year = self._validate_year(year)
+            day = self._validate_day(day, month, year)
             weight = self._validate_weight(weight)
             pieces = self._validate_pieces(pieces)
 
@@ -465,6 +482,7 @@ class FreezerInventoryCoordinator:
                     product_name=product_name,
                     category_id=category_id,
                     category_name=category_name,
+                    day=day,
                     month=month,
                     year=year,
                     weight=weight,
@@ -680,6 +698,7 @@ class FreezerInventoryCoordinator:
         product_name: Any = _UNSET,
         month: Any = _UNSET,
         year: Any = _UNSET,
+        day: Any = _UNSET,
         weight: Any = _UNSET,
         original_weight: Any = _UNSET,
         pieces: Any = _UNSET,
@@ -696,6 +715,11 @@ class FreezerInventoryCoordinator:
                 month = self._validate_month(month)
             if year is not _UNSET:
                 year = self._validate_year(year)
+            validated_day = self._validate_day(
+                item.day if day is _UNSET else day,
+                item.month if month is _UNSET else month,
+                item.year if year is _UNSET else year,
+            )
             if weight is not _UNSET:
                 weight = self._validate_weight(weight)
             if original_weight is not _UNSET:
@@ -712,6 +736,7 @@ class FreezerInventoryCoordinator:
 
             old_weight = item.weight
 
+            item.day = validated_day
             if month is not _UNSET:
                 item.month = month
             if year is not _UNSET:
@@ -795,6 +820,7 @@ class FreezerInventoryCoordinator:
                 raise InventoryError(ERR_INVALID_NAME) from err
             self._validate_month(item.month)
             self._validate_year(item.year)
+            self._validate_day(item.day, item.month, item.year)
             if any(existing.id == item.id for existing in freezer.items):
                 raise InventoryError(ERR_ITEM_EXISTS, {"item_id": item.id})
             item.updated_at = dt_util.now().isoformat()
@@ -1158,6 +1184,7 @@ class FreezerInventoryCoordinator:
             "oldest_item": (
                 {
                     "name": oldest.product_name,
+                    "day": oldest.day,
                     "month": oldest.month,
                     "year": oldest.year,
                     "weight": oldest.weight,

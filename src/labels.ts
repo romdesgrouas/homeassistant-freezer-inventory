@@ -73,9 +73,101 @@ export interface LabelFormat {
 
 /** Parse "a4" or "<W>x<H>" (mm, e.g. "50x30" for Niimbot B1/B21). */
 export function parseLabelFormat(value: string | undefined): LabelFormat {
-  const match = /^(\d{1,3})x(\d{1,3})$/.exec((value || "").trim());
+  const raw = (value || "").trim();
+  const match = /^(\d{1,3})x(\d{1,3})$/.exec(raw === "40x30-text" ? "40x30" : raw);
   if (!match) return { width: null, height: null };
   return { width: Number(match[1]), height: Number(match[2]) };
+}
+
+export type LabelLayout = "text" | "qr";
+
+interface TextLine {
+  text: string;
+  size: number;
+  bold: boolean;
+  x: number;
+  y: number;
+}
+
+/** A shared measured layout: complete name, amount, date, optional note. */
+export function textLabelLayout(
+  item: FreezerItem, l: LocalizeFunc, width: number, height: number
+): TextLine[] {
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  const pad = Math.min(width, height) * 0.075;
+  const available = width - 2 * pad;
+  const font = (size: number, bold: boolean) =>
+    `${bold ? "700" : "400"} ${size}px Arial, sans-serif`;
+  const wrap = (text: string, size: number, bold: boolean): string[] => {
+    ctx.font = font(size, bold);
+    const lines: string[] = [];
+    let line = "";
+    for (const word of text.trim().split(/\s+/)) {
+      if (line && ctx.measureText(`${line} ${word}`).width > available) {
+        lines.push(line);
+        line = "";
+      }
+      // Even a long unbroken product name is kept in full.
+      for (const char of (line ? " " : "") + word) {
+        if (line && ctx.measureText(line + char).width > available) {
+          lines.push(line);
+          line = "";
+        }
+        line += char;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
+  const amounts: string[] = [];
+  if (item.weight != null) amounts.push(`${item.weight} ${item.unit || "g"}`);
+  if (item.pieces != null) amounts.push(`${item.pieces} ${l("pieces_short")}`);
+  let size = Math.min(width * 0.15, height * 0.21);
+  let rows: { text: string; size: number; bold: boolean; gap: number }[];
+  let total: number;
+  // Shrink the whole block only when wrapping would exceed the label height.
+  do {
+    rows = [];
+    const add = (text: string, scale: number, bold: boolean, gap: number) => {
+      if (!text) return;
+      wrap(text, size * scale, bold).forEach((line, i) =>
+        rows.push({ text: line, size: size * scale, bold, gap: i ? size * 0.06 : gap }));
+    };
+    add(item.product_name, 1, true, 0);
+    add(amounts.join(" · "), 0.82, true, size * 0.22);
+    add(formatDate(item), 0.52, false, size * 0.26);
+    add(item.note, 0.38, false, size * 0.16);
+    total = rows.reduce((sum, row) => sum + row.size * 1.08 + row.gap, 0);
+    if (total <= height - 2 * pad) break;
+    size *= 0.94;
+  } while (size > 0.5);
+  let y = (height - total) / 2;
+  return rows.map(row => {
+    y += row.gap;
+    ctx.font = font(row.size, row.bold);
+    const line = { ...row, x: (width - ctx.measureText(row.text).width) / 2, y };
+    y += row.size * 1.08;
+    return line;
+  });
+}
+
+/** Exported for the print renderer and preview checks. */
+export function drawTextLabelCanvas(
+  item: FreezerItem, l: LocalizeFunc, format: LabelFormat
+): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = (format.width ?? 50) * PX_PER_MM;
+  canvas.height = (format.height ?? 30) * PX_PER_MM;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#000";
+  ctx.textBaseline = "top";
+  for (const line of textLabelLayout(item, l, canvas.width, canvas.height)) {
+    ctx.font = `${line.bold ? "700" : "400"} ${line.size}px Arial, sans-serif`;
+    ctx.fillText(line.text, line.x, line.y);
+  }
+  return canvas;
 }
 
 function labelHtml(item: FreezerItem, l: LocalizeFunc, qrData: QrData): string {
@@ -172,7 +264,8 @@ export function printLabels(
   items: FreezerItem[],
   l: LocalizeFunc,
   format: LabelFormat = { width: null, height: null },
-  qrData: QrData = qrPayload
+  qrData: QrData = qrPayload,
+  layout: LabelLayout = "qr"
 ): void {
   const iframe = document.createElement("iframe");
   iframe.style.position = "fixed";
@@ -188,7 +281,14 @@ export function printLabels(
     iframe.remove();
     return;
   }
-  const css = format.width ? labelPrinterCss(format) : A4_SHEET_CSS;
+  const css = (format.width ? labelPrinterCss(format) : A4_SHEET_CSS) +
+    (layout === "text" ? `.label { padding: 0; border: 0; } .label-image { display: block; width: 100%; height: 100%; }` : "");
+  const markup = items.map(item => {
+    if (layout === "qr") return labelHtml(item, l, qrData);
+    const imageFormat = { width: format.width ?? 88, height: format.height ?? 36 };
+    const src = drawTextLabelCanvas(item, l, imageFormat).toDataURL("image/png");
+    return `<div class="label"><img class="label-image" src="${src}" alt="${escapeHtml(item.product_name)}"></div>`;
+  }).join("");
   doc.open();
   doc.write(`<!doctype html>
 <html>
@@ -197,7 +297,7 @@ export function printLabels(
 <title>Freezer Inventory Labels</title>
 <style>${css}</style>
 </head>
-<body>${items.map((item) => labelHtml(item, l, qrData)).join("")}</body>
+<body>${markup}</body>
 </html>`);
   doc.close();
 
@@ -377,11 +477,12 @@ export async function shareLabelImages(
   items: FreezerItem[],
   l: LocalizeFunc,
   format: LabelFormat,
-  qrData: QrData = qrPayload
+  qrData: QrData = qrPayload,
+  layout: LabelLayout = "qr"
 ): Promise<"shared" | "downloaded"> {
   const rendered = items.map((item) => ({
     name: labelFileName(item),
-    dataUrl: drawLabelCanvas(item, l, format, qrData).toDataURL("image/png"),
+    dataUrl: (layout === "qr" ? drawLabelCanvas(item, l, format, qrData) : drawTextLabelCanvas(item, l, format)).toDataURL("image/png"),
   }));
 
   if (rendered.length === 1 && typeof navigator.share === "function") {
@@ -400,12 +501,6 @@ export async function shareLabelImages(
     downloadDataUrl(label.dataUrl, label.name);
   }
   return "downloaded";
-}
-
-declare global {
-  interface Navigator {
-    canShare?: (data: { files: File[] }) => boolean;
-  }
 }
 
 // ---------------------------------------------------------------------
@@ -446,12 +541,24 @@ export function niimbotPrintData(
   l: LocalizeFunc,
   format: LabelFormat,
   font?: string,
-  qrData: QrData = qrPayload
+  qrData: QrData = qrPayload,
+  layout: LabelLayout = "qr"
 ): NiimbotPrintData {
   const widthMm = format.width ?? 50;
   const heightMm = format.height ?? 30;
   const width = widthMm * PX_PER_MM;
   const height = heightMm * PX_PER_MM;
+  if (layout === "text") {
+    const payload = textLabelLayout(item, l, width, height).map(line => ({
+      type: "text",
+      value: line.text,
+      x: Math.round(line.x),
+      y: Math.round(line.y),
+      size: Math.max(1, Math.round(line.size)),
+      ...(font ? { font } : {}),
+    }));
+    return { payload, width, height };
+  }
   const thin = heightMm <= 20;
 
   const pad = thin ? 6 : 12;

@@ -1,6 +1,6 @@
-"""Default category and product catalogs (Czech, English, German and Austrian German).
+"""Default category and product catalogs (Czech, English, French, German and Austrian German).
 
-Product and category ids are language-neutral slugs shared by both catalogs,
+Product and category ids are language-neutral slugs shared by all catalogs,
 so switching the integration language later keeps existing items consistent.
 """
 
@@ -23,6 +23,14 @@ _CATEGORIES: list[tuple[str, str, str, int | None]] = [
 _CATEGORY_ICONS = {cat_id: icon for cat_id, icon, _color, _months in _CATEGORIES}
 
 _CATEGORY_NAMES = {
+    "fr": {
+        "chicken": "Poulet",
+        "pork": "Porc",
+        "beef": "Bœuf",
+        "turkey": "Dinde",
+        "fish": "Poisson",
+        "other": "Autres"
+    },
     "cs": {
         "chicken": "Kuřecí",
         "pork": "Vepřové",
@@ -98,6 +106,39 @@ _PRODUCTS: list[tuple[str, str, int | None, list[int], list[int]]] = [
 ]
 
 _PRODUCT_NAMES = {
+    "fr": {
+        "chicken_breast": "Blanc de poulet",
+        "chicken_thighs": "Cuisses de poulet",
+        "chicken_wings": "Ailes de poulet",
+        "chicken_quarters": "Quartiers de poulet",
+        "chicken_liver": "Foies de poulet",
+        "whole_chicken": "Poulet entier",
+        "pork_leg": "Jambon de porc",
+        "pork_neck": "Échine de porc",
+        "pork_tenderloin": "Filet mignon de porc",
+        "pork_shoulder": "Épaule de porc",
+        "pork_chop": "Côte de porc",
+        "pork_belly": "Poitrine de porc",
+        "pork_ground": "Porc haché",
+        "beef_ground": "Bœuf haché",
+        "beef_goulash": "Bœuf à mijoter",
+        "beef_steak": "Steak de bœuf",
+        "beef_sirloin": "Faux-filet de bœuf",
+        "beef_shank": "Jarret de bœuf",
+        "turkey_breast": "Blanc de dinde",
+        "turkey_thighs": "Cuisses de dinde",
+        "turkey_ground": "Dinde hachée",
+        "salmon": "Saumon",
+        "cod": "Cabillaud",
+        "tuna": "Thon",
+        "fish_fillet": "Filet de poisson",
+        "duck": "Canard",
+        "rabbit": "Lapin",
+        "game": "Gibier",
+        "sausage": "Saucisse",
+        "bacon": "Lard",
+        "ready_meal": "Plat préparé"
+    },
     "cs": {
         "chicken_breast": "Kuřecí prsa",
         "chicken_thighs": "Kuřecí stehna",

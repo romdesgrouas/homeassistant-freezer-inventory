@@ -6,6 +6,8 @@ import { fetchFreezers } from "./ws";
 
 const TEXTS: Record<string, Record<string, string>> = {
   cs: {
+    label_40x30_text: "40 × 30 mm — vycentrovaný text bez QR",
+
     freezer_id: "Mrazák",
     name: "Název (nepovinné)",
     icon: "Ikona",
@@ -41,7 +43,47 @@ const TEXTS: Record<string, Record<string, string>> = {
     qr_app: "Odkaz do aplikace HA (homeassistant://, bez veřejné adresy)",
     qr_link_base: "Adresa/cesta dashboardu (prázdné = aktuální stránka)",
   },
+  fr: {
+    label_40x30_text: "40 × 30 mm — texte centré sans QR code",
+
+    "freezer_id": "Congélateur",
+    "name": "Nom (facultatif)",
+    "icon": "Icône",
+    "display_mode": "Mode d’affichage",
+    "popup": "Tuile avec fenêtre",
+    "list": "Liste intégrée",
+    "stats": "Statistiques",
+    "touch_mode": "Mode tablette (éléments agrandis)",
+    "show_count": "Afficher le nombre d’articles",
+    "show_weight": "Afficher le poids",
+    "show_note": "Afficher la note",
+    "sort": "Tri",
+    "oldest_first": "Les plus anciens en premier",
+    "newest_first": "Les plus récents en premier",
+    "group_by": "Vue de liste par défaut",
+    "group_items": "Sachets",
+    "group_products": "Résumé par produit",
+    "old_months": "Signaler les articles de plus de (mois)",
+    "language": "Langue de la carte",
+    "lang_auto": "Suivre l’intégration",
+    "auto_close": "Fermer après inactivité (secondes, vide = désactivé)",
+    "label_format": "Format d’étiquette",
+    "label_a4": "Feuille A4 (88×36 mm)",
+    "label_action": "Impression des étiquettes",
+    "label_print": "File d’impression (imprimante classique / pilote)",
+    "label_image": "Image PNG pour une application d’impression d’étiquettes",
+    "label_niimbot": "Directement via l’intégration Niimbot (BLE)",
+    "label_printer": "Niimbot device_id (facultatif, si plusieurs imprimantes)",
+    "label_font": "Police d’étiquette (facultatif, TTF dans www/fonts)",
+    "qr_content": "Contenu du QR code",
+    "qr_id": "Identifiant interne (compact, lecture dans la carte uniquement)",
+    "qr_link": "Lien web (ouvre un navigateur, adresse publique nécessaire)",
+    "qr_app": "Lien vers l’application HA (homeassistant://, sans adresse publique)",
+    "qr_link_base": "Adresse/chemin du tableau de bord (vide = page actuelle)"
+},
   en: {
+    label_40x30_text: "40 × 30 mm — centered text without QR",
+
     freezer_id: "Freezer",
     name: "Name (optional)",
     icon: "Icon",
@@ -78,6 +120,8 @@ const TEXTS: Record<string, Record<string, string>> = {
     qr_link_base: "Dashboard URL/path (empty = current page)",
   },
   de: {
+    label_40x30_text: "40 × 30 mm — zentrierter Text ohne QR",
+
     freezer_id: "Gefrierschrank",
     name: "Name (optional)",
     icon: "Symbol",
@@ -328,6 +372,7 @@ class FreezerInventoryCardEditor extends LitElement {
             }}
           >
             <option value="a4" ?selected=${!c.label_format}>${t.label_a4}</option>
+            <option value="40x30-text" ?selected=${c.label_format === "40x30-text"}>${t.label_40x30_text}</option>
             ${["50x30", "40x30", "40x12", "30x15"].map(
               (size) => html`
                 <option value=${size} ?selected=${c.label_format === size}>
@@ -451,11 +496,12 @@ class FreezerInventoryCardEditor extends LitElement {
             @change=${(e: Event) => {
               const value = (e.target as HTMLSelectElement).value;
               this._update({
-                language: (value || undefined) as "cs" | "en" | "de" | "de_at" | undefined,
+                language: (value || undefined) as "cs" | "en" | "de" | "de_at" | "fr" | undefined,
               });
             }}
           >
             <option value="" ?selected=${!c.language}>${t.lang_auto}</option>
+            <option value="fr" ?selected=${c.language === "fr"}>Français</option>
             <option value="cs" ?selected=${c.language === "cs"}>Čeština</option>
             <option value="en" ?selected=${c.language === "en"}>English</option>
             <option value="de" ?selected=${c.language === "de"}>Deutsch (Deutschland)</option>

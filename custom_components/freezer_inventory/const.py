@@ -28,10 +28,11 @@ DEFAULT_UNIT = "g"
 DEFAULT_OLD_MONTHS = 6
 DEFAULT_FREEZER_ID = "main_freezer"
 
-LANGUAGES = ["cs", "en", "de", "de_at"]
+LANGUAGES = ["cs", "en", "de", "de_at", "fr"]
 UNITS = ["g", "kg"]
 
 DEFAULT_FREEZER_NAMES = {
+    "fr": "Congélateur",
     "cs": "Mrazák",
     "en": "Freezer",
     "de": "Gefrierschrank",
@@ -68,6 +69,7 @@ ERR_NOT_ENOUGH_WEIGHT = "not_enough_weight"
 ERR_NO_PIECES = "no_pieces"
 ERR_NOT_ENOUGH_PIECES = "not_enough_pieces"
 ERR_INVALID_PIECES = "invalid_pieces"
+ERR_INVALID_DAY = "invalid_day"
 ERR_INVALID_MONTH = "invalid_month"
 ERR_INVALID_YEAR = "invalid_year"
 ERR_INVALID_WEIGHT = "invalid_weight"

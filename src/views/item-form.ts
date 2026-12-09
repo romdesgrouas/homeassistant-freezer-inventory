@@ -8,6 +8,7 @@ import { sharedStyles } from "../styles";
 export interface ItemFormResult {
   product_id?: string;
   product_name: string;
+  day: number | null;
   month: number;
   year: number;
   weight: number | null;
@@ -30,6 +31,7 @@ export class FiItemForm extends LitElement {
   @state() private _weight = "";
   @state() private _originalWeight = "";
   @state() private _pieces = "";
+  @state() private _day = "";
   @state() private _month = new Date().getMonth() + 1;
   @state() private _year = new Date().getFullYear();
   @state() private _note = "";
@@ -59,6 +61,7 @@ export class FiItemForm extends LitElement {
           ? String(this.item.original_weight)
           : "";
       this._pieces = this.item.pieces != null ? String(this.item.pieces) : "";
+      this._day = this.item.day != null ? String(this.item.day) : "";
       this._month = this.item.month;
       this._year = this.item.year;
       this._note = this.item.note ?? "";
@@ -67,6 +70,7 @@ export class FiItemForm extends LitElement {
       this._weight = ""; // optional fields must never be prefilled
       this._originalWeight = "";
       this._pieces = "";
+      this._day = "";
       this._month = new Date().getMonth() + 1;
       this._year = new Date().getFullYear();
       this._note = "";
@@ -126,6 +130,12 @@ export class FiItemForm extends LitElement {
       this._validationError = l("err_invalid_year");
       return;
     }
+    const day = this._day.trim() ? Number(this._day) : null;
+    if (day !== null && (!Number.isInteger(day) || day < 1 ||
+        day > new Date(this._year, this._month, 0).getDate())) {
+      this._validationError = l("err_invalid_day");
+      return;
+    }
     if (!this._isEdit && weight === 0) {
       this._validationError = l("err_invalid_weight");
       return;
@@ -138,6 +148,7 @@ export class FiItemForm extends LitElement {
     const result: ItemFormResult = {
       product_id: this.product?.id ?? this.item?.product_id ?? undefined,
       product_name: name,
+      day,
       month: this._month,
       year: this._year,
       weight: weight,
@@ -358,6 +369,13 @@ export class FiItemForm extends LitElement {
         </div>
       </div>
 
+      <div class="field">
+        <label for="day">${l("day")} <span class="opt">(${l("optional")})</span></label>
+        <input id="day" type="number" inputmode="numeric" min="1"
+          max=${new Date(this._year, this._month, 0).getDate()} step="1"
+          .value=${this._day}
+          @input=${(e: InputEvent) => (this._day = (e.target as HTMLInputElement).value)} />
+      </div>
       ${!this._isEdit
         ? html`
             <div class="field">

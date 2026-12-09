@@ -93,6 +93,7 @@ export interface AddItemData {
   freezer_id: string;
   product_id?: string;
   product_name?: string;
+  day?: number | null;
   month: number;
   year: number;
   weight?: number;
@@ -102,7 +103,7 @@ export interface AddItemData {
 }
 
 export async function addItem(hass: HomeAssistant, data: AddItemData): Promise<void> {
-  await hass.callService(DOMAIN, "add_item", data);
+  await hass.callService(DOMAIN, "add_item", { ...data });
 }
 
 /** Add items and return the created item ids (for immediate label printing). */
@@ -113,7 +114,7 @@ export async function addItemWithIds(
   const result = (await hass.callService(
     DOMAIN,
     "add_item",
-    data,
+    { ...data },
     undefined,
     true,
     true

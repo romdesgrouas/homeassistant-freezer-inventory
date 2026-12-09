@@ -8,6 +8,7 @@ of crashing the whole integration (spec §24).
 from __future__ import annotations
 
 import logging
+from datetime import date
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -44,6 +45,7 @@ class FreezerItem:
     product_name: str
     month: int
     year: int
+    day: int | None = None
     product_id: str | None = None
     category_id: str | None = None
     category_name: str | None = None
@@ -63,6 +65,7 @@ class FreezerItem:
             "product_name": self.product_name,
             "category_id": self.category_id,
             "category_name": self.category_name,
+            "day": self.day,
             "month": self.month,
             "year": self.year,
             "weight": self.weight,
@@ -78,9 +81,17 @@ class FreezerItem:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> FreezerItem:
         context = f"item {data.get('id', '<no id>')}"
+        day = _opt_int(data, "day", context)
+        if day is not None:
+            try:
+                date(int(data["year"]), int(data["month"]), day)
+            except ValueError:
+                _LOGGER.warning("Ignoring invalid freezing day %r in %s", day, context)
+                day = None
         return cls(
             id=str(data["id"]),
             product_name=str(data["product_name"]),
+            day=day,
             month=int(data["month"]),
             year=int(data["year"]),
             product_id=_opt_str(data, "product_id", None),
@@ -97,8 +108,8 @@ class FreezerItem:
         )
 
     @property
-    def sort_key(self) -> tuple[int, int, str, str]:
-        return (self.year, self.month, self.product_name.casefold(), self.created_at)
+    def sort_key(self) -> tuple[int, int, int, str, str]:
+        return (self.year, self.month, self.day or 1, self.product_name.casefold(), self.created_at)
 
 
 @dataclass(slots=True)

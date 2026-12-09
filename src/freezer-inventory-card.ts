@@ -17,6 +17,7 @@ import {
   createLocalize,
   itemCountText,
   itemLabel,
+  formatDate,
   type LocalizeFunc,
 } from "./localize";
 import { iconTemplate, loadHaComponents } from "./ha-helpers";
@@ -43,7 +44,7 @@ import {
 } from "./labels";
 
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
-const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de" };
+const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
 const CARD_VERSION = "1.7.0";
 const DEFAULT_FREEZER = "main_freezer";
@@ -421,6 +422,7 @@ class FreezerInventoryCard extends LitElement {
         () =>
           ws.updateItem(this.hass!, this._freezerId, item.id, {
             product_name: result.product_name,
+            day: result.day,
             month: result.month,
             year: result.year,
             weight: result.weight,
@@ -439,6 +441,7 @@ class FreezerInventoryCard extends LitElement {
         freezer_id: this._freezerId,
         product_id: this._customProduct ? undefined : this._pickedProduct?.id,
         product_name: result.product_name,
+        day: result.day,
         month: result.month,
         year: result.year,
         weight: result.weight ?? undefined,
@@ -457,7 +460,7 @@ class FreezerInventoryCard extends LitElement {
       if (ok) {
         const label = [
           result.product_name,
-          `${String(result.month).padStart(2, "0")}/${result.year}`,
+          formatDate(result),
           result.weight != null ? `${result.weight} g` : null,
           result.pieces != null
             ? `${result.pieces} ${l("pieces_short")}`
@@ -480,6 +483,7 @@ class FreezerInventoryCard extends LitElement {
             product_name: result.product_name,
             category_id: category?.id ?? null,
             category_name: category?.name ?? null,
+            day: result.day,
             month: result.month,
             year: result.year,
             weight: result.weight,
@@ -596,6 +600,7 @@ class FreezerInventoryCard extends LitElement {
   private async _print(items: FreezerItem[]) {
     const l = this._localize;
     const format = parseLabelFormat(this._config.label_format);
+    const layout = this._config.label_format === "40x30-text" ? "text" : "qr";
     if (this._config.label_action === "niimbot") {
       // Direct print through the hass-niimbot integration
       if (!this.hass) return;
@@ -607,7 +612,8 @@ class FreezerInventoryCard extends LitElement {
             l,
             format,
             this._config.label_font,
-            this._qrData
+            this._qrData,
+            layout
           );
           await this.hass.callService(
             "niimbot",
@@ -633,7 +639,7 @@ class FreezerInventoryCard extends LitElement {
     if (this._config.label_action === "image") {
       // PNG for label-printer apps (Niimbot & co.) via share sheet/download
       try {
-        const delivery = await shareLabelImages(items, l, format, this._qrData);
+        const delivery = await shareLabelImages(items, l, format, this._qrData, layout);
         if (delivery === "downloaded") {
           this._showToast(l("label_downloaded"));
         }
@@ -646,7 +652,7 @@ class FreezerInventoryCard extends LitElement {
       this._showToast(l("print_unsupported_app"));
       return;
     }
-    printLabels(items, l, format, this._qrData);
+    printLabels(items, l, format, this._qrData, layout);
   }
 
   private _onScanFound(e: CustomEvent<{ itemId: string }>) {
@@ -756,6 +762,7 @@ class FreezerInventoryCard extends LitElement {
 
   private _friendlyName(): string {
     const names: Record<string, string> = {
+      fr: "Congélateur",
       en: "Freezer",
       de: "Gefrierschrank",
       de_at: "Tiefkühler",

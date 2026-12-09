@@ -3,7 +3,7 @@ import { property } from "lit/decorators.js";
 import type { Category, Stats } from "../types";
 import type { LocalizeFunc } from "../localize";
 import { avatarStyle, iconTemplate } from "../ha-helpers";
-import { formatWeight } from "../localize";
+import { formatDate, formatWeight } from "../localize";
 import { sharedStyles } from "../styles";
 
 /** Current composition + monthly consumption. */
@@ -61,8 +61,7 @@ export class FiStatsView extends LitElement {
               ${l("stats_oldest")}:
               <strong>
                 ${current.oldest_item.name} ·
-                ${String(current.oldest_item.month).padStart(2, "0")}/${current
-                  .oldest_item.year}
+                ${formatDate(current.oldest_item)}
               </strong>
             </p>
           `

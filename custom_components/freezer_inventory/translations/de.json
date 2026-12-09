@@ -87,7 +87,8 @@
         "cs": "Čeština",
         "en": "English",
         "de": "Deutsch (Deutschland)",
-        "de_at": "Deutsch (Österreich)"
+        "de_at": "Deutsch (Österreich)",
+        "fr": "Français"
       }
     },
     "default_unit": {
@@ -143,6 +144,10 @@
         "pieces": {
           "name": "Stück",
           "description": "Anzahl Stück in der Packung (optional)."
+        },
+        "day": {
+          "name": "Einfriertag",
+          "description": "Optionaler Einfriertag (1–31); null löscht ihn."
         }
       }
     },
@@ -243,6 +248,10 @@
         "original_pieces": {
           "name": "Ursprüngliche Stückzahl",
           "description": "Neue ursprüngliche Stückzahl."
+        },
+        "day": {
+          "name": "Einfriertag",
+          "description": "Optionaler Einfriertag (1–31); null löscht ihn."
         }
       }
     },
@@ -362,6 +371,9 @@
     },
     "invalid_import": {
       "message": "Die Daten sind kein gültiger Export des Tiefkühl-Inventars."
+    },
+    "invalid_day": {
+      "message": "Der Tag ist für diesen Monat und dieses Jahr ungültig."
     }
   }
 }
