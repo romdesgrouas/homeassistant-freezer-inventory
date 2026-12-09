@@ -148,6 +148,10 @@
         "day": {
           "name": "Jour de congélation",
           "description": "Jour de congélation facultatif (1–31) ; null efface le jour."
+        },
+        "category_id": {
+          "name": "Catégorie",
+          "description": "Catégorie facultative pour un produit saisi librement. Les produits prédéfinis conservent leur catégorie."
         }
       }
     },

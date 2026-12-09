@@ -156,6 +156,10 @@ Note: most camera apps open both forms, but some only make `http(s)` links tappa
 - `label_action: image` renders the label as a **PNG image** and opens the share sheet (or downloads the file) — share it straight into the **Niimbot app** (or any label-printer app) and print from there. This mode also works inside the Home Assistant companion app.
 - The regular print dialog does not work in the companion app (its WebView has no print support) — the card tells you so instead of failing silently; use a browser or the image mode.
 
+## Custom product categories
+
+When adding a custom product name, an optional category selector lets you assign the packages to an existing visible category. Leave it on “No category” to keep them uncategorized. Preset products retain their catalog category. This adds packages to the inventory; it does not create a product preset. The `add_item` service also accepts `category_id` for custom names.
+
 ## Weight and pieces
 
 Each item can track a **weight**, a **piece count**, both, or neither:

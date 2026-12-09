@@ -148,6 +148,10 @@
         "day": {
           "name": "Einfriertag",
           "description": "Optionaler Einfriertag (1–31); null löscht ihn."
+        },
+        "category_id": {
+          "name": "Kategorie",
+          "description": "Optionale Kategorie für einen eigenen Produktnamen. Vordefinierte Produkte behalten ihre Kategorie."
         }
       }
     },

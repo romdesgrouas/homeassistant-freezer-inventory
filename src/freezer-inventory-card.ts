@@ -46,7 +46,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.1";
+const CARD_VERSION = "1.7.2";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -441,6 +441,7 @@ class FreezerInventoryCard extends LitElement {
         freezer_id: this._freezerId,
         product_id: this._customProduct ? undefined : this._pickedProduct?.id,
         product_name: result.product_name,
+        category_id: result.category_id,
         day: result.day,
         month: result.month,
         year: result.year,
@@ -474,9 +475,8 @@ class FreezerInventoryCard extends LitElement {
         if (printAfter && createdIds.length) {
           // One label per created package, built from the submitted values
           const product = this._customProduct ? null : this._pickedProduct;
-          const category = product?.category_id
-            ? this._categories.find((c) => c.id === product.category_id)
-            : undefined;
+          const categoryId = product?.category_id ?? result.category_id;
+          const category = this._categories.find(c => c.id === categoryId);
           const created: FreezerItem[] = createdIds.map((id) => ({
             id,
             product_id: product?.id ?? null,
@@ -824,6 +824,7 @@ class FreezerInventoryCard extends LitElement {
           <fi-item-form
             ?touch=${this._touchMode}
             .localize=${l}
+            .categories=${this._categories}
             .product=${this._view === "edit" ? null : this._pickedProduct}
             .item=${this._view === "edit" ? this._selectedItem : null}
             .submitting=${this._busy}

@@ -10,6 +10,10 @@ add_item:
       example: chicken_breast
       selector:
         text:
+    category_id:
+      required: false
+      selector:
+        text:
     product_name:
       required: false
       example: Kuřecí prsa

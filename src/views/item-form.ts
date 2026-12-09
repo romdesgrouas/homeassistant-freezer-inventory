@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
-import type { FreezerItem, Product } from "../types";
+import type { Category, FreezerItem, Product } from "../types";
 import type { LocalizeFunc } from "../localize";
 import { fireEvent } from "../ha-helpers";
 import { sharedStyles } from "../styles";
@@ -8,6 +8,7 @@ import { sharedStyles } from "../styles";
 export interface ItemFormResult {
   product_id?: string;
   product_name: string;
+  category_id?: string;
   day: number | null;
   month: number;
   year: number;
@@ -20,6 +21,7 @@ export interface ItemFormResult {
 
 export class FiItemForm extends LitElement {
   @property({ attribute: false }) localize!: LocalizeFunc;
+  @property({ attribute: false }) categories: Category[] = [];
   /** Preset product when adding from the picker (null = custom name). */
   @property({ attribute: false }) product: Product | null = null;
   /** Existing item when editing (null = add mode). */
@@ -28,6 +30,7 @@ export class FiItemForm extends LitElement {
   @property({ attribute: false }) errorText = "";
 
   @state() private _name = "";
+  @state() private _categoryId = "";
   @state() private _weight = "";
   @state() private _originalWeight = "";
   @state() private _pieces = "";
@@ -53,6 +56,7 @@ export class FiItemForm extends LitElement {
     this._validationError = "";
     this._confirmZeroWeight = false;
     this._quantity = 1;
+    this._categoryId = "";
     if (this.item) {
       this._name = this.item.product_name;
       this._weight = this.item.weight != null ? String(this.item.weight) : "";
@@ -148,6 +152,7 @@ export class FiItemForm extends LitElement {
     const result: ItemFormResult = {
       product_id: this.product?.id ?? this.item?.product_id ?? undefined,
       product_name: name,
+      category_id: !this._isEdit && !this.product ? this._categoryId || undefined : undefined,
       day,
       month: this._month,
       year: this._year,
@@ -229,6 +234,21 @@ export class FiItemForm extends LitElement {
                 @input=${(e: InputEvent) =>
                   (this._name = (e.target as HTMLInputElement).value)}
               />
+            </div>
+          `
+        : nothing}
+
+      ${!this._isEdit && !this.product
+        ? html`
+            <div class="field">
+              <label for="category">${l("category")} <span class="opt">(${l("optional")})</span></label>
+              <select id="category" .value=${this._categoryId}
+                @change=${(e: Event) => (this._categoryId = (e.target as HTMLSelectElement).value)}>
+                <option value="" ?selected=${!this._categoryId}>${l("no_category")}</option>
+                ${this.categories.filter(c => c.enabled).sort((a, b) => a.order - b.order).map(c => html`
+                  <option value=${c.id} ?selected=${this._categoryId === c.id}>${c.name}</option>
+                `)}
+              </select>
             </div>
           `
         : nothing}

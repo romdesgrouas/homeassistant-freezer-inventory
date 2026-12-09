@@ -148,6 +148,10 @@
         "day": {
           "name": "Freezing day",
           "description": "Optional freezing day (1–31); null clears the day."
+        },
+        "category_id": {
+          "name": "Category",
+          "description": "Optional category for a custom product name. Preset products keep their own category."
         }
       }
     },

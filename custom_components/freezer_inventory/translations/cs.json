@@ -148,6 +148,10 @@
         "day": {
           "name": "Den zmrazení",
           "description": "Volitelný den zmrazení (1–31); null jej vymaže."
+        },
+        "category_id": {
+          "name": "Kategorie",
+          "description": "Volitelná kategorie vlastního produktu. Přednastavené produkty si ponechají svou kategorii."
         }
       }
     },
