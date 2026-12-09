@@ -1,4 +1,6 @@
 export const cs: Record<string, string> = {
+  label_piece_one: "{count} kus",
+  label_piece_many: "{count} ks",
   remaining_expired: "Po expiraci",
   remaining_today: "Expiruje dnes",
   remaining_under_month: "Zbývá < 1 měsíc",

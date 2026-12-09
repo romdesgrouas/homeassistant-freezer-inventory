@@ -1,4 +1,6 @@
 export const fr: Record<string, string> = {
+  label_piece_one: "{count} pièce",
+  label_piece_many: "{count} pièces",
   remaining_expired: "Expiré",
   remaining_today: "Expire aujourd’hui",
   remaining_under_month: "< 1 mois restant",

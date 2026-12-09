@@ -101,11 +101,12 @@ export function textLabelLayout(
     `${bold ? "700" : "400"} ${size}px Arial, sans-serif`;
   const wrap = (text: string, size: number, bold: boolean): string[] => {
     ctx.font = font(size, bold);
-    // Reserve room for the heavier outline as well as glyph overhang.
-    const textWidth = available - (bold ? size * 0.02 : 0) - 2;
+    // Reserve a small allowance for glyph overhang.
+    const textWidth = available - 2;
     const lines: string[] = [];
     let line = "";
-    for (const word of text.trim().split(/\s+/)) {
+    const words = text.trim().split(/\s+/);
+    for (const word of words) {
       if (line && ctx.measureText(`${line} ${word}`).width > textWidth) {
         lines.push(line);
         line = "";
@@ -120,12 +121,33 @@ export function textLabelLayout(
       }
     }
     if (line) lines.push(line);
+    // Avoid a very short last line when a balanced two-line split fits.
+    if (lines.length === 2 && words.length > 1) {
+      let best = lines;
+      let difference = Math.abs(ctx.measureText(lines[0]).width - ctx.measureText(lines[1]).width);
+      for (let split = 1; split < words.length; split++) {
+        const candidate = [words.slice(0, split).join(" "), words.slice(split).join(" ")];
+        const widths = candidate.map(value => ctx.measureText(value).width);
+        if (widths.every(value => value <= textWidth) && Math.abs(widths[0] - widths[1]) < difference) {
+          best = candidate;
+          difference = Math.abs(widths[0] - widths[1]);
+        }
+      }
+      return best;
+    }
     return lines;
   };
   const amounts: string[] = [];
   if (item.weight != null) amounts.push(`${item.weight} ${item.unit || "g"}`);
-  if (item.pieces != null) amounts.push(`${item.pieces} ${l("pieces_short")}`);
+  if (item.pieces != null) amounts.push(l(item.pieces === 1 ? "label_piece_one" : "label_piece_many", { count: item.pieces }));
   let size = Math.min(width * 0.15, height * 0.21);
+  // Prefer a small size reduction to splitting an ordinary product word.
+  const minimumWordSize = Math.min(width * 0.075, height * 0.1);
+  while (size > minimumWordSize) {
+    ctx.font = font(size, true);
+    if (item.product_name.trim().split(/\s+/).every(word => ctx.measureText(word).width <= available - 2)) break;
+    size *= 0.94;
+  }
   let rows: { text: string; size: number; bold: boolean; gap: number }[];
   let total: number;
   // Shrink the whole block only when wrapping would exceed the label height.
@@ -134,17 +156,16 @@ export function textLabelLayout(
     const add = (text: string, scale: number, bold: boolean, gap: number) => {
       if (!text) return;
       wrap(text, size * scale, bold).forEach((line, i) =>
-        rows.push({ text: line, size: size * scale, bold, gap: i ? size * 0.015 : gap }));
+        rows.push({ text: line, size: size * scale, bold, gap: i ? Math.max(4, size * 0.16) : gap }));
     };
     add(item.product_name, 1, true, 0);
-    add(amounts.join(" · "), 0.82, true, size * 0.14);
-    add(formatDate(item), 0.52, false, size * 0.16);
+    add(amounts.join(" · "), 0.78, true, Math.max(8, size * 0.24));
+    add(formatDate(item), 0.52, false, Math.max(6, size * 0.22));
     add(item.note, 0.38, false, size * 0.16);
     total = rows.reduce((sum, row) => {
       ctx.font = font(row.size, row.bold);
       const metrics = ctx.measureText(row.text);
-      const outline = row.bold ? row.size * 0.02 : 0;
-      return sum + metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + outline + row.gap;
+      return sum + metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + row.gap;
     }, 0);
     if (total <= height - 2 * pad) break;
     size *= 0.94;
@@ -154,15 +175,14 @@ export function textLabelLayout(
     y += row.gap;
     ctx.font = font(row.size, row.bold);
     const metrics = ctx.measureText(row.text);
-    const outline = row.bold ? row.size * 0.02 : 0;
     const inkWidth = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
     const line = {
       ...row,
       x: (width - inkWidth) / 2 + metrics.actualBoundingBoxLeft,
       y,
-      ascent: metrics.actualBoundingBoxAscent + outline / 2,
+      ascent: metrics.actualBoundingBoxAscent,
     };
-    y += metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + outline;
+    y += metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
     return line;
   });
 }
@@ -181,16 +201,19 @@ export function drawTextLabelCanvas(
   ctx.textBaseline = "alphabetic";
   for (const line of textLabelLayout(item, l, canvas.width, canvas.height)) {
     ctx.font = `${line.bold ? "700" : "400"} ${line.size}px Arial, sans-serif`;
-    if (line.bold) {
-      // A consistent heavy weight on phones and desktops, without relying
-      // on a locally installed Black font or thickening the date.
-      ctx.strokeStyle = "#000";
-      ctx.lineWidth = line.size * 0.02;
-      ctx.lineJoin = "round";
-      ctx.strokeText(line.text, line.x, line.y + line.ascent);
-    }
     ctx.fillText(line.text, line.x, line.y + line.ascent);
   }
+  // Thermal output must contain solid ink, not faint grayscale fringes
+  // from antialiasing on curved glyph edges.
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const ink = pixels.data[i] < 192 ? 0 : 255;
+    pixels.data[i] = ink;
+    pixels.data[i + 1] = ink;
+    pixels.data[i + 2] = ink;
+    pixels.data[i + 3] = 255;
+  }
+  ctx.putImageData(pixels, 0, 0);
   return canvas;
 }
 
