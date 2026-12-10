@@ -394,10 +394,10 @@ export class FiListView extends LitElement {
             <span class="row-id">${shortId(item.id)}</span>
           </span>
         </span>
+        </button>
         <span class="age-badge ${ageClass}" title=${item.day == null ? this.localize("estimated_date") : formatExpiryDate(expiry)}>
           ${this._remainingText(expiry)}
         </span>
-        </button>
         <button class="remove-item-btn" @click=${() => fireEvent(this, "fi-remove-item", { item })}>${this.localize("remove_direct")}</button>
       </div>
     `;
@@ -579,9 +579,18 @@ export class FiListView extends LitElement {
         border-radius: 8px;
       }
       @media (max-width: 600px) {
-        .item-row { flex-wrap: wrap; }
-        .row-select { flex-basis: 100%; }
-        .remove-item-btn { margin-left: auto; }
+        .item-row {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 8px 12px;
+        }
+        .item-row .row-select { grid-column: 1 / -1; }
+        .item-row .age-badge {
+          grid-column: 1;
+          justify-self: start;
+          margin-left: 44px;
+        }
+        .item-row .remove-item-btn { grid-column: 2; }
       }
 
       .item-row:hover {
@@ -653,9 +662,9 @@ export class FiListView extends LitElement {
           grid-template-columns: 34px minmax(0, 1fr);
           column-gap: 10px;
         }
-        .item-row .avatar { grid-column: 1; grid-row: 1 / span 2; }
+        .item-row .avatar { grid-column: 1; align-self: start; }
         .item-row .item-main { grid-column: 2; }
-        .item-row .age-badge { grid-column: 2; justify-self: end; }
+
       }
 
       .detail-part {
