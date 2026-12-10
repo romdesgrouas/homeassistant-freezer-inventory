@@ -76,3 +76,12 @@ export async function loadHaComponents(): Promise<void> {
 export function haDialogAvailable(): boolean {
   return customElements.get("ha-dialog") !== undefined;
 }
+
+/** Search names without case/accent sensitivity; all typed words must match. */
+export function matchesSearch(query: string, ...values: (string | null | undefined)[]): boolean {
+  const normalize = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "")
+    .toLowerCase().replaceAll("œ", "oe").replaceAll("æ", "ae");
+  const words = normalize(query).trim().split(/\s+/).filter(Boolean);
+  const text = normalize(values.filter(Boolean).join(" "));
+  return words.every(word => text.includes(word));
+}

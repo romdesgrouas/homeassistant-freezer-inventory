@@ -1,5 +1,10 @@
 // Deutsch (Deutschland)
 export const de: Record<string, string> = {
+  search_inventory: "Bestand durchsuchen…",
+  search_products: "Produkte suchen…",
+  no_search_results: "Keine Produkte entsprechen dieser Auswahl.",
+  print_search_labels: "Etiketten für Suchergebnisse drucken",
+
   print_category_labels: "Etiketten für diese Kategorie drucken",
   label_piece_one: "{count} Stück",
   label_piece_many: "{count} Stück",

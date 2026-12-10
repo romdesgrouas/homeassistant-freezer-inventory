@@ -1,8 +1,8 @@
 import { LitElement, html, css, nothing } from "lit";
-import { property } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import type { Category, Product } from "../types";
 import type { LocalizeFunc } from "../localize";
-import { avatarStyle, fireEvent, iconTemplate } from "../ha-helpers";
+import { avatarStyle, fireEvent, iconTemplate, matchesSearch } from "../ha-helpers";
 import { sharedStyles } from "../styles";
 
 export class FiProductPicker extends LitElement {
@@ -10,8 +10,12 @@ export class FiProductPicker extends LitElement {
   @property({ attribute: false }) categories: Category[] = [];
   @property({ attribute: false }) localize!: LocalizeFunc;
 
+  @state() private _search = "";
+
   private get _groups(): { category: Category | null; products: Product[] }[] {
-    const enabledProducts = this.products.filter((p) => p.enabled);
+    const enabledProducts = this.products.filter(p => p.enabled && matchesSearch(
+      this._search, p.name, this.categories.find(c => c.id === p.category_id)?.name
+    ));
     const groups: { category: Category | null; products: Product[] }[] = [];
     for (const category of this.categories.filter((c) => c.enabled)) {
       const inCategory = enabledProducts.filter(
@@ -28,9 +32,19 @@ export class FiProductPicker extends LitElement {
   }
 
   render() {
+    const groups = this._groups;
     return html`
       <h2 class="view-title">${this.localize("what_to_add")}</h2>
-      ${this._groups.map(
+      <div class="search-box">
+        <ha-icon icon="mdi:magnify"></ha-icon>
+        <input id="product-search" type="search"
+          aria-label=${this.localize("search_products")} placeholder=${this.localize("search_products")}
+          .value=${this._search}
+          @input=${(e: InputEvent) => (this._search = (e.target as HTMLInputElement).value)} />
+      </div>
+      ${this._search.trim() && !groups.length ? html`<p class="no-search-results" role="status">${this.localize("no_search_results")}</p>` : nothing}
+
+      ${groups.map(
         (group) => html`
           <div class="group">
             ${group.category

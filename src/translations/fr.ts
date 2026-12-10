@@ -1,4 +1,9 @@
 export const fr: Record<string, string> = {
+  search_inventory: "Rechercher un article…",
+  search_products: "Rechercher un produit…",
+  no_search_results: "Aucun produit ne correspond à cette sélection.",
+  print_search_labels: "Imprimer les étiquettes des résultats",
+
   print_category_labels: "Imprimer les étiquettes de cette catégorie",
   label_piece_one: "{count} pièce",
   label_piece_many: "{count} pièces",

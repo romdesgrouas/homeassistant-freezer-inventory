@@ -43,6 +43,50 @@ export const sharedStyles = css`
     touch-action: manipulation;
   }
 
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 0 12px;
+    min-height: 46px;
+    border: 1px solid var(--fi-divider);
+    border-radius: var(--fi-radius);
+    color: var(--fi-secondary);
+  }
+
+  .search-box:focus-within {
+    border-color: var(--fi-accent);
+    outline: 1px solid var(--fi-accent);
+  }
+
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 12px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--fi-text);
+    font: inherit;
+  }
+
+  .search-box input::placeholder {
+    color: var(--fi-secondary);
+  }
+
+  .search-box ha-icon {
+    flex: none;
+    --mdc-icon-size: 22px;
+  }
+
+  .no-search-results {
+    color: var(--fi-secondary);
+    padding: 16px 0;
+    text-align: center;
+  }
+
   .btn {
     display: flex;
     align-items: center;

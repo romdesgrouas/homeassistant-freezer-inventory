@@ -1,4 +1,9 @@
 export const cs: Record<string, string> = {
+  search_inventory: "Hledat položku…",
+  search_products: "Hledat produkt…",
+  no_search_results: "Žádný produkt neodpovídá tomuto výběru.",
+  print_search_labels: "Vytisknout štítky výsledků hledání",
+
   print_category_labels: "Vytisknout štítky pro tuto kategorii",
   label_piece_one: "{count} kus",
   label_piece_many: "{count} ks",

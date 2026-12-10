@@ -11,7 +11,7 @@ import {
   itemCountText,
   shortId,
 } from "../localize";
-import { avatarStyle, fireEvent, iconTemplate } from "../ha-helpers";
+import { avatarStyle, fireEvent, iconTemplate, matchesSearch } from "../ha-helpers";
 import { sharedStyles } from "../styles";
 import { scanSupported } from "./scan-view";
 
@@ -31,6 +31,7 @@ export class FiListView extends LitElement {
   /** Start in the per-product summary view (card option group_by). */
   @property({ attribute: false }) defaultGrouped = false;
 
+  @state() private _search = "";
   @state() private _filter: string | null = null;
   @state() private _grouped = false;
   @state() private _expanded = new Set<string>();
@@ -63,7 +64,7 @@ export class FiListView extends LitElement {
   private get _expirySummary() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const dated = this.items.map(item => ({ item, date: this._expiry(item) }));
+    const dated = this._visibleItems.map(item => ({ item, date: this._expiry(item) }));
     const next = dated.sort((a, b) => a.date.getTime() - b.date.getTime())[0];
     return { next, overdue: next != null && next.date < today, expired: dated.filter(row => row.date < today).length };
   }
@@ -94,23 +95,25 @@ export class FiListView extends LitElement {
       : undefined;
   }
 
-  private get _filterChips(): { id: string; name: string }[] {
-    const used = new Set(
-      this.items.map((item) => item.category_id ?? UNCATEGORIZED)
-    );
+  private get _filterChips(): { id: string; name: string; count: number }[] {
+    const counts = new Map<string, number>();
+    for (const item of this.items) {
+      const id = item.category_id ?? UNCATEGORIZED;
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
     const chips = this.categories
-      .filter((c) => c.enabled && used.has(c.id))
-      .map((c) => ({ id: c.id, name: c.name }));
-    if (used.has(UNCATEGORIZED) && chips.length) {
-      chips.push({ id: UNCATEGORIZED, name: this.localize("uncategorized") });
+      .filter(c => c.enabled && counts.has(c.id))
+      .map(c => ({ id: c.id, name: c.name, count: counts.get(c.id)! }));
+    if (counts.has(UNCATEGORIZED)) {
+      chips.push({ id: UNCATEGORIZED, name: this.localize("uncategorized"), count: counts.get(UNCATEGORIZED)! });
     }
     return chips;
   }
 
   private get _visibleItems(): FreezerItem[] {
-    if (!this._filter) return this.items;
-    return this.items.filter(
-      (item) => (item.category_id ?? UNCATEGORIZED) === this._filter
+    return this.items.filter(item =>
+      (!this._filter || (item.category_id ?? UNCATEGORIZED) === this._filter) &&
+      matchesSearch(this._search, item.product_name, this._categoryFor(item)?.name ?? item.category_name, item.note)
     );
   }
 
@@ -187,9 +190,16 @@ export class FiListView extends LitElement {
 
     const chips = this._filterChips;
     const expiry = this._expirySummary;
-    const printLabel = this.localize(this._filter ? "print_category_labels" : "print_all_labels");
+    const printLabel = this.localize(this._search.trim() ? "print_search_labels" : this._filter ? "print_category_labels" : "print_all_labels");
     const l = this.localize;
     return html`
+      <div class="search-box">
+        <ha-icon icon="mdi:magnify"></ha-icon>
+        <input id="inventory-search" type="search"
+          aria-label=${l("search_inventory")} placeholder=${l("search_inventory")}
+          .value=${this._search}
+          @input=${(e: InputEvent) => (this._search = (e.target as HTMLInputElement).value)} />
+      </div>
       <div class="expiry-summary ${expiry.overdue ? "overdue" : ""}">
         ${expiry.next
           ? html`${l("next_expiry")}: <strong>${expiry.next.item.product_name}</strong> ·
@@ -199,14 +209,14 @@ export class FiListView extends LitElement {
         ${expiry.expired ? html`<div class="expired-count">${l("expired_count", { count: expiry.expired })}</div>` : nothing}
       </div>
       <div class="toolbar">
-        ${chips.length > 1
+        ${chips.length > 0
           ? html`
               <div class="chips filter-row">
                 <button
                   class="chip ${this._filter === null ? "active" : ""}"
                   @click=${() => (this._filter = null)}
                 >
-                  ${l("all")}
+                  ${l("all")} · ${this.items.length}
                 </button>
                 ${chips.map(
                   (chip) => html`
@@ -216,7 +226,7 @@ export class FiListView extends LitElement {
                         (this._filter =
                           this._filter === chip.id ? null : chip.id)}
                     >
-                      ${chip.name}
+                      ${chip.name} · ${chip.count}
                     </button>
                   `
                 )}
@@ -251,6 +261,7 @@ export class FiListView extends LitElement {
         </div>
         </div>
       </div>
+      ${!this._visibleItems.length ? html`<p class="no-search-results" role="status">${l("no_search_results")}</p>` : nothing}
       <div class="list" role="list">
         ${this._grouped
           ? this._productGroups.map((group) => this._renderGroup(group))
