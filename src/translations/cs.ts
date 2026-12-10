@@ -1,4 +1,5 @@
 export const cs: Record<string, string> = {
+  print_category_labels: "Vytisknout štítky pro tuto kategorii",
   label_piece_one: "{count} kus",
   label_piece_many: "{count} ks",
   remaining_expired: "Po expiraci",

@@ -1,6 +1,6 @@
 {
   "name": "freezer-inventory-card",
-  "version": "1.7.13",
+  "version": "1.7.14",
   "description": "Lovelace card for the Freezer Inventory Home Assistant integration",
   "license": "MIT",
   "type": "module",
@@ -9,7 +9,9 @@
     "watch": "rollup -c -w",
     "test:keyboard": "node --test tests/dialog-keyboard.test.mjs",
     "test:labels": "node --test tests/labels-layout.test.mjs",
-    "test:inventory-icons": "node --test tests/inventory-icons.test.mjs"
+    "test:inventory-icons": "node --test tests/inventory-icons.test.mjs",
+    "test:manage": "node --test tests/manage-navigation.test.mjs",
+    "test:inventory-print": "node --test tests/inventory-print.test.mjs"
   },
   "dependencies": {
     "jsqr": "^1.4.0",

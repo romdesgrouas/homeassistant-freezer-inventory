@@ -29,6 +29,7 @@ import "./views/product-picker";
 import "./views/item-form";
 import "./views/remove-dialog";
 import "./views/manage-view";
+import type { FiManageView } from "./views/manage-view";
 import "./views/scan-view";
 import "./views/stats-view";
 import type { ItemFormResult } from "./views/item-form";
@@ -47,7 +48,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.13";
+const CARD_VERSION = "1.7.14";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -797,6 +798,7 @@ class FreezerInventoryCard extends LitElement {
         .language=${this._config.language || this._integration?.language || "en"}
         .defaultGrouped=${this._config.group_by === "products"}
         @fi-add=${() => this._openDialog("picker")}
+        @fi-print-all=${(e: CustomEvent<{ items: FreezerItem[] }>) => this._print(e.detail.items)}
         @fi-manage=${() => this._openDialog("manage")}
         @fi-scan=${() => this._openDialog("scan")}
         @fi-select-item=${(e: CustomEvent<{ item: FreezerItem }>) => {
@@ -969,10 +971,14 @@ class FreezerInventoryCard extends LitElement {
           tabindex="-1"
         >
           <div class="dialog-header">
-            ${this._view === "picker" ? html`
+            ${this._view === "picker" || this._view === "manage" ? html`
               <button class="picker-back-btn" aria-label=${l("back")}
                 @click=${() => {
-                  this._backToList();
+                  if (this._view === "manage") {
+                    this.renderRoot.querySelector<FiManageView>("fi-manage-view")?.goBack();
+                  } else {
+                    this._backToList();
+                  }
                   this.renderRoot.querySelector<HTMLElement>(".dialog-content")?.scrollTo(0, 0);
                   this._focusPending = true;
                 }}>

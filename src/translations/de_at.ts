@@ -1,5 +1,6 @@
 // Deutsch (Österreich)
 export const de_at: Record<string, string> = {
+  print_category_labels: "Etiketten für diese Kategorie drucken",
   label_piece_one: "{count} Stück",
   label_piece_many: "{count} Stück",
   remaining_expired: "Abgelaufen",

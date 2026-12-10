@@ -187,6 +187,7 @@ export class FiListView extends LitElement {
 
     const chips = this._filterChips;
     const expiry = this._expirySummary;
+    const printLabel = this.localize(this._filter ? "print_category_labels" : "print_all_labels");
     const l = this.localize;
     return html`
       <div class="expiry-summary ${expiry.overdue ? "overdue" : ""}">
@@ -222,6 +223,14 @@ export class FiListView extends LitElement {
               </div>
             `
           : html`<span class="toolbar-spacer"></span>`}
+        <div class="toolbar-actions">
+          <button class="print-all-labels-btn" title=${printLabel}
+            aria-label=${printLabel}
+            ?disabled=${!this._visibleItems.length}
+            @click=${() => fireEvent(this, "fi-print-all", { items: this._visibleItems })}>
+            <ha-icon icon="mdi:printer"></ha-icon>
+            <span class="print-all-caption">${printLabel}</span>
+          </button>
         <div class="segment" role="group" aria-label=${l("view_toggle")}>
           <button
             class="segment-btn ${this._grouped ? "" : "active"}"
@@ -239,6 +248,7 @@ export class FiListView extends LitElement {
           >
             <ha-icon icon="mdi:sigma"></ha-icon>
           </button>
+        </div>
         </div>
       </div>
       <div class="list" role="list">
@@ -400,18 +410,66 @@ export class FiListView extends LitElement {
       }
       .toolbar {
         display: flex;
-        align-items: flex-start;
+        flex-wrap: wrap;
+        align-items: center;
         gap: 10px;
         padding: 4px 0 14px;
       }
 
       .toolbar .filter-row {
-        flex: 1;
+        flex: 1 1 180px;
         padding: 0;
       }
 
       .toolbar-spacer {
         flex: 1;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .print-all-labels-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 8px 12px;
+        border: 1px solid var(--fi-divider);
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--fi-text);
+      }
+
+      .print-all-labels-btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .print-all-labels-btn:hover {
+        background: color-mix(in srgb, var(--fi-accent) 10%, transparent);
+      }
+
+      .print-all-labels-btn ha-icon {
+        flex: none;
+        --mdc-icon-size: 20px;
+      }
+
+      @media (max-width: 600px) {
+        .print-all-caption {
+          display: none;
+        }
+        .print-all-labels-btn {
+          padding: 8px;
+        }
       }
 
       .segment {

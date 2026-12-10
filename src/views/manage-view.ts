@@ -244,57 +244,52 @@ export class FiManageView extends LitElement {
     return this._renderOverview();
   }
 
+  public goBack() {
+    this._error = "";
+    if (this._confirm) this._confirm = null;
+    else if (this._editing) this._editing = null;
+    else fireEvent(this, "fi-manage-close");
+  }
+
+  private _setTab(tab: "products" | "categories") {
+    this._tab = tab;
+    this.closest<HTMLElement>(".dialog-content")?.scrollTo(0, 0);
+  }
+
   private _renderOverview() {
     const l = this.localize;
     return html`
-      <h2 class="view-title">${l("manage")}</h2>
-      <div class="chips tabs">
-        <button
-          class="chip ${this._tab === "products" ? "active" : ""}"
-          @click=${() => (this._tab = "products")}
-        >
-          ${l("products")}
-        </button>
-        <button
-          class="chip ${this._tab === "categories" ? "active" : ""}"
-          @click=${() => (this._tab = "categories")}
-        >
-          ${l("categories")}
-        </button>
-      </div>
-      ${this._error ? html`<div class="error-banner">${this._error}</div>` : nothing}
-      ${this._tab === "products"
-        ? this._renderProductList()
-        : this._renderCategoryList()}
-      <div class="row-of-buttons bottom">
-        <button
-          class="btn btn-primary"
-          @click=${() =>
-            this._tab === "products"
-              ? this._startEditProduct(null)
-              : this._startEditCategory(null)}
-        >
-          ${this._tab === "products" ? l("add_product_btn") : l("add_category")}
-        </button>
-        <button
-          class="btn btn-outline"
-          @click=${() => fireEvent(this, "fi-print-all")}
-        >
-          ${l("print_all_labels")}
-        </button>
-        <button
-          class="btn btn-outline"
-          @click=${() =>
-            (this._confirm = {
+      <div class="manage-overview">
+        <div class="manage-toolbar">
+          <h2 class="view-title">${l("manage")}</h2>
+          <div class="chips tabs">
+            <button class="chip ${this._tab === "products" ? "active" : ""}"
+              @click=${() => this._setTab("products")}>${l("products")}</button>
+            <button class="chip ${this._tab === "categories" ? "active" : ""}"
+              @click=${() => this._setTab("categories")}>${l("categories")}</button>
+          </div>
+          <div class="overview-actions">
+            <button class="btn btn-primary add-catalog-btn"
+              @click=${() => this._tab === "products" ? this._startEditProduct(null) : this._startEditCategory(null)}>
+              ${this._tab === "products" ? l("add_product_btn") : l("add_category")}
+            </button>
+            <button class="btn btn-outline print-all-btn"
+              @click=${() => fireEvent(this, "fi-print-all")}>
+              ${l("print_all_labels")}
+            </button>
+          </div>
+        </div>
+        ${this._error ? html`<div class="error-banner">${this._error}</div>` : nothing}
+        ${this._tab === "products" ? this._renderProductList() : this._renderCategoryList()}
+        <div class="row-of-buttons bottom">
+          <button class="btn btn-outline restore-defaults-btn"
+            @click=${() => (this._confirm = {
               text: l("restore_defaults_confirm"),
               action: () => ws.restoreDefaults(this.hass),
-            })}
-        >
-          ${l("restore_defaults")}
-        </button>
-        <button class="btn btn-quiet" @click=${() => fireEvent(this, "fi-manage-close")}>
-          ${l("back")}
-        </button>
+            })}>
+            ${l("restore_defaults")}
+          </button>
+        </div>
       </div>
     `;
   }
@@ -587,6 +582,39 @@ export class FiManageView extends LitElement {
   static styles = [
     sharedStyles,
     css`
+      :host {
+        display: block;
+      }
+
+      .manage-toolbar {
+        position: sticky;
+        top: -12px;
+        z-index: 2;
+        margin-top: -12px;
+        padding: 12px 0;
+        background: var(--card-background-color, var(--ha-card-background, #fff));
+      }
+
+      .overview-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .overview-actions .btn {
+        flex: 1;
+        min-width: 0;
+        line-height: 1.25;
+      }
+
+      @media (max-width: 500px) {
+        .overview-actions {
+          flex-direction: column;
+        }
+        .overview-actions .btn {
+          flex: none;
+        }
+      }
+
       .tabs {
         margin-bottom: 14px;
       }
