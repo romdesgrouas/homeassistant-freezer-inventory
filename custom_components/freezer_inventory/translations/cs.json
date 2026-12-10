@@ -389,6 +389,12 @@
     },
     "invalid_storage_months": {
       "message": "Zadejte celé číslo měsíců od 1 do 120."
+    },
+    "duplicate_product_name": {
+      "message": "Tento produkt již v této kategorii existuje."
+    },
+    "duplicate_category_name": {
+      "message": "Kategorie s tímto názvem již existuje."
     }
   },
   "entity": {

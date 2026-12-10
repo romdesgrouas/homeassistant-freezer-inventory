@@ -1,5 +1,7 @@
 // Deutsch (Österreich)
 export const de_at: Record<string, string> = {
+  duplicate_product_name: "Dieses Produkt existiert bereits in dieser Kategorie.",
+  duplicate_category_name: "Eine Kategorie mit diesem Namen existiert bereits.",
   sort_categories_az: "Von A bis Z sortieren",
   remove_direct: "Entnehmen",
   freezing_label: "Eingefroren",

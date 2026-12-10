@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
+import unicodedata
 from datetime import date, timedelta
 from typing import Any
 
@@ -908,6 +909,22 @@ class FreezerInventoryCoordinator:
             suffix += 1
         return result
 
+    @staticmethod
+    def _catalog_name_key(name: str) -> str:
+        text = unicodedata.normalize("NFKD", name.casefold())
+        text = "".join(c for c in text if not unicodedata.combining(c))
+        return " ".join(text.replace("œ", "oe").replace("æ", "ae").split())
+
+    def _check_category_name(self, name: str, exclude_id: str | None = None) -> None:
+        key = self._catalog_name_key(name)
+        if any(c.id != exclude_id and self._catalog_name_key(c.name) == key for c in self._categories):
+            raise InventoryError("duplicate_category_name")
+
+    def _check_product_name(self, name: str, category_id: str | None, exclude_id: str | None = None) -> None:
+        key = self._catalog_name_key(name)
+        if any(p.id != exclude_id and p.category_id == category_id and self._catalog_name_key(p.name) == key for p in self._products):
+            raise InventoryError("duplicate_product_name")
+
     async def async_add_category(
         self,
         name: str,
@@ -918,6 +935,7 @@ class FreezerInventoryCoordinator:
     ) -> Category:
         async with self._lock:
             name = self._validate_name(name)
+            self._check_category_name(name)
             category = Category(
                 id=self._unique_id(name, {c.id for c in self._categories}),
                 name=name,
@@ -935,7 +953,9 @@ class FreezerInventoryCoordinator:
         async with self._lock:
             category = self._get_category(category_id)
             if "name" in changes:
-                category.name = self._validate_name(changes["name"])
+                name = self._validate_name(changes["name"])
+                self._check_category_name(name, category.id)
+                category.name = name
             if "icon" in changes and changes["icon"]:
                 category.icon = str(changes["icon"])
             if "color" in changes:
@@ -988,6 +1008,7 @@ class FreezerInventoryCoordinator:
         async with self._lock:
             name = self._validate_name(name)
             category = self._get_category(category_id) if category_id is not None else None
+            self._check_product_name(name, category_id)
             product = Product(
                 id=self._unique_id(name, {p.id for p in self._products}),
                 name=name,
@@ -1011,8 +1032,11 @@ class FreezerInventoryCoordinator:
     async def async_update_product(self, product_id: str, **changes: Any) -> Product:
         async with self._lock:
             product = self._get_product(product_id)
+            if "name" in changes or "category_id" in changes:
+                name = self._validate_name(changes.get("name", product.name))
+                self._check_product_name(name, changes.get("category_id", product.category_id), product.id)
             if "name" in changes:
-                product.name = self._validate_name(changes["name"])
+                product.name = name
             if "category_id" in changes:
                 category_id = changes["category_id"]
                 if category_id is not None:

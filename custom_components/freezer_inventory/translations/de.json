@@ -389,6 +389,12 @@
     },
     "invalid_storage_months": {
       "message": "Geben Sie eine ganze Monatszahl von 1 bis 120 ein."
+    },
+    "duplicate_product_name": {
+      "message": "Dieses Produkt existiert bereits in dieser Kategorie."
+    },
+    "duplicate_category_name": {
+      "message": "Eine Kategorie mit diesem Namen existiert bereits."
     }
   },
   "entity": {

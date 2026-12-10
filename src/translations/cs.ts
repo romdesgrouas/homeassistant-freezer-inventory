@@ -1,4 +1,6 @@
 export const cs: Record<string, string> = {
+  duplicate_product_name: "Tento produkt již v této kategorii existuje.",
+  duplicate_category_name: "Kategorie s tímto názvem již existuje.",
   sort_categories_az: "Seřadit A–Z",
   remove_direct: "Odebrat",
   freezing_label: "Zmrazení",

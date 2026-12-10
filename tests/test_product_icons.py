@@ -17,13 +17,13 @@ class ProductIconTests(unittest.IsolatedAsyncioTestCase):
     async def test_default_category_icons_and_no_category(self):
         for category_id, icon in [("pork", "🐷"), ("fish", "mdi:fish"), (None, "mdi:food")]:
             for supplied in ({}, {"icon": ""}, {"icon": "  "}):
-                product = await self.c.async_add_product("Produit", category_id=category_id, **supplied)
+                product = await self.c.async_add_product(f"Produit {len(self.c._products)}", category_id=category_id, **supplied)
                 self.assertEqual(product.icon, icon)
                 self.assertEqual(Product.from_dict(product.to_dict()).icon, icon)
 
     async def test_explicit_icon_preserved(self):
         for icon in ("mdi:star", "mdi:food", "🥩"):
-            product = await self.c.async_add_product("Produit", category_id="pork", icon=icon)
+            product = await self.c.async_add_product(f"Produit {icon}", category_id="pork", icon=icon)
             self.assertEqual(product.icon, icon)
             await self.c.async_update_product(product.id, category_id="fish")
             self.assertEqual(product.icon, icon)

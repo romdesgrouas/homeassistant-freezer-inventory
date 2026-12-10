@@ -1,4 +1,6 @@
 export const en: Record<string, string> = {
+  duplicate_product_name: "This product already exists in this category.",
+  duplicate_category_name: "A category with this name already exists.",
   sort_categories_az: "Sort A to Z",
   remove_direct: "Remove",
   freezing_label: "Frozen",

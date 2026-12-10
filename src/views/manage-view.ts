@@ -66,7 +66,10 @@ export class FiManageView extends LitElement {
       this._editing = null;
       this._confirm = null;
     } catch (err) {
-      this._error = ws.errorMessage(err, this.localize("err_generic"));
+      const code = (err as { code?: string })?.code;
+      this._error = code === "duplicate_product_name" || code === "duplicate_category_name"
+        ? this.localize(code)
+        : ws.errorMessage(err, this.localize("err_generic"));
     } finally {
       this._busy = false;
     }
@@ -212,7 +215,16 @@ export class FiManageView extends LitElement {
     await this._run(() => ws.reorderCategories(this.hass, ids));
   }
 
-  private async _move(kind: "category" | "product", id: string, delta: number) {
+  private get _orderedProducts(): Product[] {
+    const ranks = new Map(this.categories.map((category, index) => [category.id, index]));
+    const rank = (product: Product) => ranks.get(product.category_id ?? "") ?? this.categories.length;
+    const collator = new Intl.Collator(this.hass.language || undefined, {
+      sensitivity: "base", numeric: true,
+    });
+    return [...this.products].sort((a, b) => rank(a) - rank(b) || collator.compare(a.name, b.name));
+  }
+
+  private async _move(kind: "category", id: string, delta: number) {
     if (kind === "category") {
       const ids = this.categories.map((c) => c.id);
       const index = ids.indexOf(id);
@@ -220,13 +232,7 @@ export class FiManageView extends LitElement {
       if (index < 0 || target < 0 || target >= ids.length) return;
       [ids[index], ids[target]] = [ids[target], ids[index]];
       await this._run(() => ws.reorderCategories(this.hass, ids));
-    } else {
-      const ids = this.products.map((p) => p.id);
-      const index = ids.indexOf(id);
-      const target = index + delta;
-      if (index < 0 || target < 0 || target >= ids.length) return;
-      [ids[index], ids[target]] = [ids[target], ids[index]];
-      await this._run(() => ws.reorderProducts(this.hass, ids));
+
     }
   }
 
@@ -370,7 +376,7 @@ export class FiManageView extends LitElement {
     const l = this.localize;
     return html`
       <div class="rows">
-        ${this.products.map((product, index) => {
+        ${this._orderedProducts.map((product) => {
           const category = this.categories.find(
             (c) => c.id === product.category_id
           );
@@ -387,22 +393,6 @@ export class FiManageView extends LitElement {
                     ? html` · ${product.default_weight} g`
                     : nothing}
                 </span>
-              </button>
-              <button
-                class="icon-btn"
-                title=${l("move_up")}
-                ?disabled=${index === 0}
-                @click=${() => this._move("product", product.id, -1)}
-              >
-                <ha-icon icon="mdi:chevron-up"></ha-icon>
-              </button>
-              <button
-                class="icon-btn"
-                title=${l("move_down")}
-                ?disabled=${index === this.products.length - 1}
-                @click=${() => this._move("product", product.id, 1)}
-              >
-                <ha-icon icon="mdi:chevron-down"></ha-icon>
               </button>
               <button
                 class="icon-btn danger"
@@ -618,6 +608,7 @@ export class FiManageView extends LitElement {
       .category-sort-actions {
         display: flex;
         justify-content: flex-end;
+        margin-top: 12px;
       }
 
       .overview-actions {
