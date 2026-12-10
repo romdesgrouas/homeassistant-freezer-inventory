@@ -1,6 +1,9 @@
 export const cs: Record<string, string> = {
   duplicate_product_name: "Tento produkt již v této kategorii existuje.",
   duplicate_category_name: "Kategorie s tímto názvem již existuje.",
+  hex_color: "Hexadecimální barva",
+  invalid_hex_color: "Zadejte 6 hexadecimálních znaků, například #FF8800.",
+  custom_color: "Vlastní barva",
   sort_categories_az: "Seřadit A–Z",
   remove_direct: "Odebrat",
   freezing_label: "Zmrazení",

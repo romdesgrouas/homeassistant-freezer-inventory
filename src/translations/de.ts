@@ -2,6 +2,9 @@
 export const de: Record<string, string> = {
   duplicate_product_name: "Dieses Produkt existiert bereits in dieser Kategorie.",
   duplicate_category_name: "Eine Kategorie mit diesem Namen existiert bereits.",
+  hex_color: "Hex-Farbcode",
+  invalid_hex_color: "Geben Sie 6 hexadezimale Zeichen ein, zum Beispiel #FF8800.",
+  custom_color: "Eigene Farbe",
   sort_categories_az: "Von A bis Z sortieren",
   remove_direct: "Entnehmen",
   freezing_label: "Eingefroren",

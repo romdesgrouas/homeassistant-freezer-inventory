@@ -49,6 +49,8 @@ export class FiManageView extends LitElement {
   @state() private _fEnabled = true;
   @state() private _fMaxMonths = "";
   @state() private _fColor: string | null = null;
+  @state() private _hexInput = "";
+  @state() private _hexInvalid = false;
 
   connectedCallback() {
     super.connectedCallback();
@@ -83,7 +85,7 @@ export class FiManageView extends LitElement {
     this._fEnabled = category?.enabled ?? true;
     this._fMaxMonths =
       category?.max_months != null ? String(category.max_months) : "";
-    this._fColor = category?.color ?? null;
+    this._setColor(category?.color ?? null);
   }
 
   private _startEditProduct(product: Product | null) {
@@ -154,7 +156,22 @@ export class FiManageView extends LitElement {
     return Number.isInteger(value) && value > 0 ? value : null;
   }
 
+  private _setColor(color: string | null) {
+    this._fColor = color;
+    this._hexInput = color ?? "";
+    this._hexInvalid = false;
+  }
+
+  private _onHexInput(event: InputEvent) {
+    this._hexInput = (event.target as HTMLInputElement).value;
+    const value = this._hexInput.trim();
+    const hex = value.startsWith("#") ? value : `#${value}`;
+    this._hexInvalid = value !== "" && !/^#[0-9a-f]{6}$/i.test(hex);
+    if (!this._hexInvalid) this._fColor = value === "" ? null : hex.toLowerCase();
+  }
+
   private async _saveCategory() {
+    if (this._hexInvalid) return;
     const editing = this._editing;
     if (!editing || editing.kind !== "category") return;
     const data = {
@@ -436,7 +453,7 @@ export class FiManageView extends LitElement {
           <button
             class="swatch none ${this._fColor === null ? "selected" : ""}"
             title="—"
-            @click=${() => (this._fColor = null)}
+            @click=${() => this._setColor(null)}
           >
             ✕
           </button>
@@ -446,11 +463,28 @@ export class FiManageView extends LitElement {
                 class="swatch ${this._fColor === color ? "selected" : ""}"
                 style="background:${color}"
                 title=${color}
-                @click=${() => (this._fColor = color)}
+                @click=${() => this._setColor(color)}
               ></button>
             `
           )}
+          <label class="custom-color">
+            <input type="color"
+              aria-label=${l("custom_color")}
+              .value=${/^#[0-9a-f]{6}$/i.test(this._fColor ?? "") ? this._fColor! : "#607d8b"}
+              @input=${(e: InputEvent) => this._setColor((e.target as HTMLInputElement).value)}
+            />
+            <span>${l("custom_color")}</span>
+          </label>
         </div>
+        <label class="hex-color-field">
+          <span>${l("hex_color")}</span>
+          <input type="text" class="hex-color-input"
+            placeholder="#FF8800" spellcheck="false" autocomplete="off"
+            .value=${this._hexInput}
+            aria-invalid=${this._hexInvalid ? "true" : "false"}
+            @input=${this._onHexInput} />
+        </label>
+        ${this._hexInvalid ? html`<span class="error-banner">${l("invalid_hex_color")}</span>` : nothing}
       </div>
       <div class="field">
         <label>${l("max_months")} <span class="opt">(${l("optional")})</span></label>
@@ -467,7 +501,7 @@ export class FiManageView extends LitElement {
       <div class="row-of-buttons">
         <button
           class="btn btn-primary"
-          ?disabled=${this._busy || !this._fName.trim()}
+          ?disabled=${this._busy || !this._fName.trim() || this._hexInvalid}
           @click=${this._saveCategory}
         >
           ${l("save")}
@@ -729,6 +763,31 @@ export class FiManageView extends LitElement {
         font-size: 16px;
         margin: 4px 0 20px;
         line-height: 1.4;
+      }
+
+      .hex-color-field {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .hex-color-field .hex-color-input { width: 140px; }
+      .hex-color-input[aria-invalid="true"] { border-color: var(--fi-danger); }
+      .custom-color {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+      .custom-color input[type="color"] {
+        width: 44px;
+        height: 40px;
+        padding: 2px;
+        border: 1px solid var(--fi-divider);
+        border-radius: 8px;
+        background: transparent;
+        cursor: pointer;
       }
 
       .swatches {
