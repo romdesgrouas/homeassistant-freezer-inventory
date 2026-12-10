@@ -201,6 +201,17 @@ export class FiManageView extends LitElement {
     });
   }
 
+  private async _sortCategoriesAlphabetically() {
+    if (this._busy) return;
+    const collator = new Intl.Collator(this.hass.language || undefined, {
+      sensitivity: "base", numeric: true,
+    });
+    const ids = [...this.categories]
+      .sort((a, b) => collator.compare(a.name, b.name))
+      .map(category => category.id);
+    await this._run(() => ws.reorderCategories(this.hass, ids));
+  }
+
   private async _move(kind: "category" | "product", id: string, delta: number) {
     if (kind === "category") {
       const ids = this.categories.map((c) => c.id);
@@ -278,6 +289,15 @@ export class FiManageView extends LitElement {
               ${l("print_all_labels")}
             </button>
           </div>
+          ${this._tab === "categories" ? html`
+            <div class="category-sort-actions">
+            <button class="chip sort-categories-btn"
+              ?disabled=${this._busy || this.categories.length < 2}
+              @click=${this._sortCategoriesAlphabetically}>
+              ${l("sort_categories_az")}
+            </button>
+            </div>
+          ` : nothing}
         </div>
         ${this._error ? html`<div class="error-banner">${this._error}</div>` : nothing}
         ${this._tab === "products" ? this._renderProductList() : this._renderCategoryList()}
@@ -593,6 +613,11 @@ export class FiManageView extends LitElement {
         margin-top: -12px;
         padding: 12px 0;
         background: var(--card-background-color, var(--ha-card-background, #fff));
+      }
+
+      .category-sort-actions {
+        display: flex;
+        justify-content: flex-end;
       }
 
       .overview-actions {

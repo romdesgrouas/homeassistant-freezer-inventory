@@ -1,4 +1,5 @@
 export const cs: Record<string, string> = {
+  sort_categories_az: "Seřadit A–Z",
   remove_direct: "Odebrat",
   freezing_label: "Zmrazení",
   search_inventory: "Hledat položku…",

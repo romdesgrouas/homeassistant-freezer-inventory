@@ -1,5 +1,6 @@
 // Deutsch (Deutschland)
 export const de: Record<string, string> = {
+  sort_categories_az: "Von A bis Z sortieren",
   remove_direct: "Entnehmen",
   freezing_label: "Eingefroren",
   search_inventory: "Bestand durchsuchen…",

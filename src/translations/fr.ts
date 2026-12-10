@@ -1,4 +1,5 @@
 export const fr: Record<string, string> = {
+  sort_categories_az: "Trier de A à Z",
   remove_direct: "Retirer",
   freezing_label: "Congélation",
   search_inventory: "Rechercher un article…",
