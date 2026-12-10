@@ -1,5 +1,6 @@
 // Deutsch (Deutschland)
 export const de: Record<string, string> = {
+  remove_direct: "Entnehmen",
   freezing_label: "Eingefroren",
   search_inventory: "Bestand durchsuchen…",
   search_products: "Produkte suchen…",

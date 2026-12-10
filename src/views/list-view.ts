@@ -372,11 +372,11 @@ export class FiListView extends LitElement {
       ? amountParts.join(" · ")
       : this.localize("no_weight");
     return html`
-      <button
+      <div
         class="item-row ${ageClass} ${nested ? "nested" : ""}"
         role="listitem"
-        @click=${() => fireEvent(this, "fi-select-item", { item })}
       >
+        <button class="row-select" @click=${() => fireEvent(this, "fi-select-item", { item })}>
         <span
           class="avatar ${ageClass}"
           style=${ageClass ? "" : avatarStyle(category?.color)}
@@ -397,7 +397,9 @@ export class FiListView extends LitElement {
         <span class="age-badge ${ageClass}" title=${item.day == null ? this.localize("estimated_date") : formatExpiryDate(expiry)}>
           ${this._remainingText(expiry)}
         </span>
-      </button>
+        </button>
+        <button class="remove-item-btn" @click=${() => fireEvent(this, "fi-remove-item", { item })}>${this.localize("remove_direct")}</button>
+      </div>
     `;
   }
 
@@ -560,6 +562,28 @@ export class FiListView extends LitElement {
         border-radius: 8px;
       }
 
+      .row-select {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+      }
+      .remove-item-btn {
+        flex: none;
+        padding: 8px;
+        min-height: 40px;
+        color: var(--fi-danger);
+        border: 1px solid var(--fi-divider);
+        border-radius: 8px;
+      }
+      @media (max-width: 600px) {
+        .item-row { flex-wrap: wrap; }
+        .row-select { flex-basis: 100%; }
+        .remove-item-btn { margin-left: auto; }
+      }
+
       .item-row:hover {
         background: color-mix(in srgb, var(--fi-accent) 6%, transparent);
       }
@@ -624,7 +648,7 @@ export class FiListView extends LitElement {
       }
 
       @media (max-width: 600px) {
-        .item-row {
+        .item-row .row-select {
           display: grid;
           grid-template-columns: 34px minmax(0, 1fr);
           column-gap: 10px;

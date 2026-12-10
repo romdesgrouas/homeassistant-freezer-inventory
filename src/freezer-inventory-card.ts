@@ -48,7 +48,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.16";
+const CARD_VERSION = "1.7.17";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -801,6 +801,11 @@ class FreezerInventoryCard extends LitElement {
         @fi-print-all=${(e: CustomEvent<{ items: FreezerItem[] }>) => this._print(e.detail.items)}
         @fi-manage=${() => this._openDialog("manage")}
         @fi-scan=${() => this._openDialog("scan")}
+        @fi-remove-item=${async (e: CustomEvent<{ item: FreezerItem }>) => {
+          if (this._busy) return;
+          this._selectedItem = e.detail.item;
+          await this._onRemoveAll();
+        }}
         @fi-select-item=${(e: CustomEvent<{ item: FreezerItem }>) => {
           this._selectedItem = e.detail.item;
           this._openDialog("remove");
