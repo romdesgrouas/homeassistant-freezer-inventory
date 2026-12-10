@@ -776,13 +776,20 @@ export class FiManageView extends LitElement {
       .hex-color-input[aria-invalid="true"] { border-color: var(--fi-danger); }
       .custom-color {
         display: inline-flex;
+        margin: 0;
+        line-height: 1;
+        min-height: 40px;
         align-items: center;
         gap: 8px;
         cursor: pointer;
       }
       .custom-color input[type="color"] {
-        width: 44px;
+        box-sizing: border-box;
+        flex: 0 0 40px;
+        width: 40px;
         height: 40px;
+        min-height: 40px;
+        margin: 0;
         padding: 2px;
         border: 1px solid var(--fi-divider);
         border-radius: 8px;
@@ -792,6 +799,7 @@ export class FiManageView extends LitElement {
 
       .swatches {
         display: flex;
+        align-items: center;
         flex-wrap: wrap;
         gap: 10px;
       }
