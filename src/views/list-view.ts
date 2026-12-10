@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
-import type { CardConfig, Category, FreezerItem } from "../types";
+import type { CardConfig, Category, FreezerItem, Product } from "../types";
 import type { LocalizeFunc } from "../localize";
 import {
   storageRemaining,
@@ -20,6 +20,7 @@ const UNCATEGORIZED = "__none__";
 export class FiListView extends LitElement {
   @property({ attribute: false }) items: FreezerItem[] = [];
   @property({ attribute: false }) categories: Category[] = [];
+  @property({ attribute: false }) products: Product[] = [];
   @property({ attribute: false }) localize!: LocalizeFunc;
   @property({ attribute: false }) oldMonths = 6;
   @property({ attribute: false }) sort: CardConfig["sort"] = "oldest_first";
@@ -78,6 +79,13 @@ export class FiListView extends LitElement {
     return this.localize("remaining_months", {
       months: months.toLocaleString(this.language.replace("_", "-"), { maximumFractionDigits: 1 }),
     });
+  }
+
+  private _iconFor(item: FreezerItem): string {
+    const product = item.product_id
+      ? this.products.find(p => p.id === item.product_id)
+      : undefined;
+    return product?.icon || this._categoryFor(item)?.icon || "mdi:snowflake";
   }
 
   private _categoryFor(item: FreezerItem): Category | undefined {
@@ -303,7 +311,7 @@ export class FiListView extends LitElement {
           class="avatar ${remaining.status}"
           style=${remaining.status ? "" : avatarStyle(category?.color)}
         >
-          ${iconTemplate(category?.icon, "mdi:snowflake")}
+          ${iconTemplate(this._iconFor(group.items[0]))}
         </span>
         <span class="item-main">
           <span class="item-name">${group.name}</span>
@@ -352,7 +360,7 @@ export class FiListView extends LitElement {
           class="avatar ${ageClass}"
           style=${ageClass ? "" : avatarStyle(category?.color)}
         >
-          ${iconTemplate(category?.icon, "mdi:snowflake")}
+          ${iconTemplate(this._iconFor(item))}
         </span>
         <span class="item-main">
           <span class="item-name">${item.product_name}</span>

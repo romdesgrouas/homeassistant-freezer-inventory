@@ -47,7 +47,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.12";
+const CARD_VERSION = "1.7.13";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -786,6 +786,7 @@ class FreezerInventoryCard extends LitElement {
       <fi-list-view
         ?touch=${this._touchMode}
         .items=${this._sortedItems}
+        .products=${this._products}
         .sort=${this._config.sort ?? "oldest_first"}
         .categories=${this._categories}
         .localize=${this._localize}
