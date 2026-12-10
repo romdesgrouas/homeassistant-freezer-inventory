@@ -1,4 +1,5 @@
 export const cs: Record<string, string> = {
+  freezing_label: "Zmrazení",
   search_inventory: "Hledat položku…",
   search_products: "Hledat produkt…",
   no_search_results: "Žádný produkt neodpovídá tomuto výběru.",

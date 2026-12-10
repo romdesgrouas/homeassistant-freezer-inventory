@@ -385,12 +385,12 @@ export class FiListView extends LitElement {
         </span>
         <span class="item-main">
           <span class="item-name">${item.product_name}</span>
-          <span class="item-sub">
-            ${formatDate(item)}${this.showWeight ? html` · ${weightText}` : nothing}
+          <span class="item-sub item-details">
+            <span class="detail-part">${this.localize("freezing_label")}: ${formatDate(item)}</span>${this.showWeight ? html`<span class="detail-part"> · ${weightText}</span>` : nothing}
             ${this.showNote && item.note
               ? html`<span class="item-note"> · ${item.note}</span>`
               : nothing}
-            <span class="item-note"> · ${this.localize("expiry")}: ${formatExpiryDate(this._expiry(item))}${item.day == null ? ` (${this.localize("estimated_date")})` : ""}</span>
+            <span class="detail-part item-note"> · ${this.localize("expiry")}: ${formatExpiryDate(expiry)}</span>${item.day == null ? html`<span class="item-note"> (${this.localize("estimated_date")})</span>` : nothing}
             <span class="row-id">${shortId(item.id)}</span>
           </span>
         </span>
@@ -614,6 +614,30 @@ export class FiListView extends LitElement {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+
+      .item-details {
+        white-space: normal;
+        overflow: visible;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+      }
+
+      @media (max-width: 600px) {
+        .item-row {
+          display: grid;
+          grid-template-columns: 34px minmax(0, 1fr);
+          column-gap: 10px;
+        }
+        .item-row .avatar { grid-column: 1; grid-row: 1 / span 2; }
+        .item-row .item-main { grid-column: 2; }
+        .item-row .age-badge { grid-column: 2; justify-self: end; }
+      }
+
+      .detail-part {
+        display: inline-block;
+        white-space: nowrap;
+        max-width: 100%;
       }
 
       .item-note {

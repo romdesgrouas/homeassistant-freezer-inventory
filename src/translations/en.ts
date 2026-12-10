@@ -1,4 +1,5 @@
 export const en: Record<string, string> = {
+  freezing_label: "Frozen",
   search_inventory: "Search inventory…",
   search_products: "Search products…",
   no_search_results: "No products match this selection.",

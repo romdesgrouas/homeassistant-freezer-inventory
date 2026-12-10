@@ -1,5 +1,6 @@
 // Deutsch (Österreich)
 export const de_at: Record<string, string> = {
+  freezing_label: "Eingefroren",
   search_inventory: "Bestand durchsuchen…",
   search_products: "Produkte suchen…",
   no_search_results: "Keine Produkte entsprechen dieser Auswahl.",
