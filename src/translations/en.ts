@@ -3,6 +3,8 @@ export const en: Record<string, string> = {
   duplicate_category_name: "A category with this name already exists.",
   hex_color: "Hex color",
   invalid_hex_color: "Enter 6 hexadecimal characters, for example #FF8800.",
+  remove_one_piece: "Remove one piece",
+  add_one_piece: "Add one piece",
   custom_color: "Custom color",
   sort_categories_az: "Sort A to Z",
   remove_direct: "Remove",

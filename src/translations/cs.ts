@@ -3,6 +3,8 @@ export const cs: Record<string, string> = {
   duplicate_category_name: "Kategorie s tímto názvem již existuje.",
   hex_color: "Hexadecimální barva",
   invalid_hex_color: "Zadejte 6 hexadecimálních znaků, například #FF8800.",
+  remove_one_piece: "Odebrat jeden kus",
+  add_one_piece: "Přidat jeden kus",
   custom_color: "Vlastní barva",
   sort_categories_az: "Seřadit A–Z",
   remove_direct: "Odebrat",

@@ -4,6 +4,8 @@ export const de: Record<string, string> = {
   duplicate_category_name: "Eine Kategorie mit diesem Namen existiert bereits.",
   hex_color: "Hex-Farbcode",
   invalid_hex_color: "Geben Sie 6 hexadezimale Zeichen ein, zum Beispiel #FF8800.",
+  remove_one_piece: "Ein Stück entnehmen",
+  add_one_piece: "Ein Stück hinzufügen",
   custom_color: "Eigene Farbe",
   sort_categories_az: "Von A bis Z sortieren",
   remove_direct: "Entnehmen",

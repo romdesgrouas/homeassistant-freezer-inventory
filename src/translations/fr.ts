@@ -3,6 +3,8 @@ export const fr: Record<string, string> = {
   duplicate_category_name: "Une catégorie portant ce nom existe déjà.",
   hex_color: "Code hexadécimal",
   invalid_hex_color: "Saisissez 6 caractères hexadécimaux, par exemple #FF8800.",
+  remove_one_piece: "Retirer une pièce",
+  add_one_piece: "Ajouter une pièce",
   custom_color: "Couleur personnalisée",
   sort_categories_az: "Trier de A à Z",
   remove_direct: "Retirer",

@@ -48,7 +48,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.22";
+const CARD_VERSION = "1.7.23";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -513,6 +513,37 @@ class FreezerInventoryCard extends LitElement {
     }
   }
 
+  private async _onStepPiece(e: CustomEvent<{ item: FreezerItem; delta: number }>) {
+    if (this._busy || ![-1, 1].includes(e.detail.delta)) return;
+    const item = this._items.find(row => row.id === e.detail.item.id);
+    if (!item || item.pieces == null || item.pieces < 1) return;
+    const delta = e.detail.delta;
+    const l = this._localize;
+    if (delta === -1 && item.pieces === 1) {
+      this._selectedItem = item;
+      await this._onRemoveAll();
+      return;
+    }
+    const pieces = item.pieces + delta;
+    const weight = item.weight == null ? null : Math.max(1, Math.round(item.weight * pieces / item.pieces));
+    const previousWeight = item.weight ?? undefined;
+    const previousPieces = item.pieces;
+    const ok = await this._mutate(
+      () => delta < 0
+        ? ws.removeAmount(this.hass!, this._freezerId, item.id, {
+            pieces: 1,
+            amount: item.weight != null && weight != null && item.weight > weight ? item.weight - weight : undefined,
+          })
+        : ws.updateItem(this.hass!, this._freezerId, item.id, {
+            pieces, ...(weight == null ? {} : { weight }),
+          }),
+      l("err_generic")
+    );
+    if (ok) this._showToast(l("item_updated"), {
+      kind: "weight", item, previousWeight, previousPieces, label: itemLabel(item, l),
+    });
+  }
+
   private async _onRemoveAll() {
     const item = this._selectedItem;
     if (!item) return;
@@ -794,6 +825,7 @@ class FreezerInventoryCard extends LitElement {
         .oldMonths=${this._oldMonths}
         .showWeight=${this._config.show_weight !== false}
         .showNote=${this._config.show_note !== false}
+        .busy=${this._busy}
         .isAdmin=${this.hass?.user?.is_admin ?? false}
         .language=${this._config.language || this._integration?.language || "en"}
         .defaultGrouped=${this._config.group_by === "products"}
@@ -801,6 +833,7 @@ class FreezerInventoryCard extends LitElement {
         @fi-print-all=${(e: CustomEvent<{ items: FreezerItem[] }>) => this._print(e.detail.items)}
         @fi-manage=${() => this._openDialog("manage")}
         @fi-scan=${() => this._openDialog("scan")}
+        @fi-step-piece=${this._onStepPiece}
         @fi-remove-item=${async (e: CustomEvent<{ item: FreezerItem }>) => {
           if (this._busy) return;
           this._selectedItem = e.detail.item;

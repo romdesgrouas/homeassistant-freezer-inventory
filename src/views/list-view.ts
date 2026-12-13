@@ -27,6 +27,7 @@ export class FiListView extends LitElement {
   @property({ attribute: false }) showWeight = true;
   @property({ attribute: false }) showNote = true;
   @property({ attribute: false }) isAdmin = false;
+  @property({ type: Boolean }) busy = false;
   @property({ attribute: false }) language = "en";
   /** Start in the per-product summary view (card option group_by). */
   @property({ attribute: false }) defaultGrouped = false;
@@ -398,7 +399,21 @@ export class FiListView extends LitElement {
         <span class="age-badge ${ageClass}" title=${item.day == null ? this.localize("estimated_date") : formatExpiryDate(expiry)}>
           ${this._remainingText(expiry)}
         </span>
-        <button class="remove-item-btn" @click=${() => fireEvent(this, "fi-remove-item", { item })}>${this.localize("remove_direct")}</button>
+        <span class="item-actions">
+          ${item.pieces != null && item.pieces > 0 ? html`
+            <button class="piece-step-btn" ?disabled=${this.busy}
+              aria-label=${this.localize("remove_one_piece")}
+              title=${this.localize("remove_one_piece")}
+              @click=${() => fireEvent(this, "fi-step-piece", { item, delta: -1 })}>−</button>
+          ` : nothing}
+          <button class="remove-item-btn" ?disabled=${this.busy} @click=${() => fireEvent(this, "fi-remove-item", { item })}>${this.localize("remove_direct")}</button>
+          ${item.pieces != null && item.pieces > 0 ? html`
+            <button class="piece-step-btn" ?disabled=${this.busy}
+              aria-label=${this.localize("add_one_piece")}
+              title=${this.localize("add_one_piece")}
+              @click=${() => fireEvent(this, "fi-step-piece", { item, delta: 1 })}>+</button>
+          ` : nothing}
+        </span>
       </div>
     `;
   }
@@ -570,6 +585,16 @@ export class FiListView extends LitElement {
         min-width: 0;
         text-align: left;
       }
+      .item-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+      .piece-step-btn {
+        width: 40px;
+        min-height: 40px;
+        border: 1px solid var(--fi-divider);
+        border-radius: 8px;
+        color: var(--fi-text);
+        font-size: 20px;
+      }
+      .item-actions button:disabled { opacity: 0.5; cursor: default; }
       .remove-item-btn {
         flex: none;
         padding: 8px;
@@ -590,7 +615,13 @@ export class FiListView extends LitElement {
           justify-self: start;
           margin-left: 44px;
         }
-        .item-row .remove-item-btn { grid-column: 2; }
+        .item-row .item-actions { grid-column: 2; gap: 4px; }
+        .item-actions .piece-step-btn { width: 34px; }
+        .item-row:has(.piece-step-btn) > .age-badge { margin-left: 0; }
+        @media (max-width: 360px) {
+          .item-row:has(.piece-step-btn) { column-gap: 6px; }
+          .item-row:has(.piece-step-btn) > .age-badge { padding: 4px 6px; }
+        }
       }
 
       .item-row:hover {
