@@ -48,7 +48,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.23";
+const CARD_VERSION = "1.7.24";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -986,6 +986,7 @@ class FreezerInventoryCard extends LitElement {
     if (!this._dialogOpen) return nothing;
     const l = this._localize;
     const name = this._config.name || this._friendlyName();
+    const totalPieces = this._items.reduce((sum, item) => sum + (item.pieces ?? 0), 0);
     // Own overlay dialog: fixed header, scrollable body. ha-dialog kept
     // biting us on mobile (own close button, scrolling header), so the card
     // controls the whole popup itself.
@@ -1028,6 +1029,12 @@ class FreezerInventoryCard extends LitElement {
               <h1 class="dialog-title">${name}</h1>
               <div class="dialog-total" aria-live="polite" aria-atomic="true">
                 ${l("total_items", { items: itemCountText(l, this._items.length) })}
+                ${this._items.some(item => item.pieces != null) ? html`
+                  · ${l(
+                    totalPieces === 1 ? "total_pieces_one" : "total_pieces_many",
+                    { count: totalPieces }
+                  )}
+                ` : nothing}
               </div>
             </div>
             <button

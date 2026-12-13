@@ -5,6 +5,8 @@ export const en: Record<string, string> = {
   invalid_hex_color: "Enter 6 hexadecimal characters, for example #FF8800.",
   remove_one_piece: "Remove one piece",
   add_one_piece: "Add one piece",
+  total_pieces_one: "{count} piece",
+  total_pieces_many: "{count} pieces",
   custom_color: "Custom color",
   sort_categories_az: "Sort A to Z",
   remove_direct: "Remove",

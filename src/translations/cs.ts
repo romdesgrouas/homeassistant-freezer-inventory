@@ -5,6 +5,8 @@ export const cs: Record<string, string> = {
   invalid_hex_color: "Zadejte 6 hexadecimálních znaků, například #FF8800.",
   remove_one_piece: "Odebrat jeden kus",
   add_one_piece: "Přidat jeden kus",
+  total_pieces_one: "{count} kus",
+  total_pieces_many: "{count} ks",
   custom_color: "Vlastní barva",
   sort_categories_az: "Seřadit A–Z",
   remove_direct: "Odebrat",
