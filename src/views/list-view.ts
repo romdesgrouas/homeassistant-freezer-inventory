@@ -128,6 +128,8 @@ export class FiListView extends LitElement {
         weight: number;
         pieces: number;
         earliestExpiry: number;
+        oldestDate: number;
+        newestDate: number;
       }
     >();
     for (const item of this._visibleItems) {
@@ -140,10 +142,15 @@ export class FiListView extends LitElement {
           weight: 0,
           pieces: 0,
           earliestExpiry: Infinity,
+          oldestDate: Infinity,
+          newestDate: -Infinity,
         };
         groups.set(key, group);
       }
       group.items.push(item);
+      const frozen = new Date(item.year, item.month - 1, item.day ?? 1).getTime();
+      group.oldestDate = Math.min(group.oldestDate, frozen);
+      group.newestDate = Math.max(group.newestDate, frozen);
       group.earliestExpiry = Math.min(group.earliestExpiry, this._expiry(item).getTime());
       group.weight += item.weight ?? 0;
       group.pieces += item.pieces ?? 0;
@@ -151,10 +158,12 @@ export class FiListView extends LitElement {
     return [...groups.entries()]
       .map(([key, group]) => ({ key, ...group }))
       .sort((a, b) => {
-        if (this.sort === "expiry_first") {
-          const delta = a.earliestExpiry - b.earliestExpiry;
-          if (delta) return delta;
-        }
+        const delta = this.sort === "expiry_first"
+          ? a.earliestExpiry - b.earliestExpiry
+          : this.sort === "newest_first"
+            ? b.newestDate - a.newestDate
+            : a.oldestDate - b.oldestDate;
+        if (delta) return delta;
         return a.name.localeCompare(b.name, this.language);
       });
   }
