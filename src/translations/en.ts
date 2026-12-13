@@ -7,6 +7,7 @@ export const en: Record<string, string> = {
   add_one_piece: "Add one piece",
   total_pieces_one: "{count} piece",
   total_pieces_many: "{count} pieces",
+  filter_category: "Filter by category",
   custom_color: "Custom color",
   sort_categories_az: "Sort A to Z",
   remove_direct: "Remove",

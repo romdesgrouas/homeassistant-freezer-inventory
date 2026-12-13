@@ -212,26 +212,19 @@ export class FiListView extends LitElement {
       <div class="toolbar">
         ${chips.length > 0
           ? html`
-              <div class="chips filter-row">
-                <button
-                  class="chip ${this._filter === null ? "active" : ""}"
-                  @click=${() => (this._filter = null)}
-                >
-                  ${l("all")} · ${this.items.length}
-                </button>
-                ${chips.map(
-                  (chip) => html`
-                    <button
-                      class="chip ${this._filter === chip.id ? "active" : ""}"
-                      @click=${() =>
-                        (this._filter =
-                          this._filter === chip.id ? null : chip.id)}
-                    >
-                      ${chip.name} · ${chip.count}
-                    </button>
-                  `
-                )}
-              </div>
+              <label class="category-filter">
+                <ha-icon icon="mdi:filter-variant" aria-hidden="true"></ha-icon>
+                <select aria-label=${l("filter_category")}
+                  .value=${this._filter ?? ""}
+                  @change=${(e: Event) => {
+                    this._filter = (e.target as HTMLSelectElement).value || null;
+                  }}>
+                  <option value="">${l("all")} · ${this.items.length}</option>
+                  ${chips.map(chip => html`
+                    <option value=${chip.id}>${chip.name} · ${chip.count}</option>
+                  `)}
+                </select>
+              </label>
             `
           : html`<span class="toolbar-spacer"></span>`}
         <div class="toolbar-actions">
@@ -448,6 +441,37 @@ export class FiListView extends LitElement {
         flex: 1 1 180px;
         padding: 0;
       }
+
+      .category-filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        max-width: 100%;
+        padding: 0 10px;
+        border: 1px solid var(--fi-divider);
+        border-radius: 20px;
+        background: var(--fi-chip-bg);
+        color: var(--fi-accent);
+      }
+      .category-filter ha-icon { --mdc-icon-size: 20px; flex: none; }
+      .category-filter select {
+        min-height: 40px;
+        min-width: 0;
+        max-width: 230px;
+        border: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .category-filter option {
+        color: var(--fi-text);
+        background: var(--card-background-color, #fff);
+      }
+      .category-filter:focus-within { outline: 2px solid var(--fi-accent); }
 
       .toolbar-spacer {
         flex: 1;

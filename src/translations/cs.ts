@@ -7,6 +7,7 @@ export const cs: Record<string, string> = {
   add_one_piece: "Přidat jeden kus",
   total_pieces_one: "{count} kus",
   total_pieces_many: "{count} ks",
+  filter_category: "Filtrovat podle kategorie",
   custom_color: "Vlastní barva",
   sort_categories_az: "Seřadit A–Z",
   remove_direct: "Odebrat",
