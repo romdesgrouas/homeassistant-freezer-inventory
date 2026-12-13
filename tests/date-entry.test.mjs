@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {chromium} from 'playwright';
+test('typing a freezing year preserves native date segments and rejects unfinished dates',async(t)=>{
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||'msedge',headless:true});t.after(()=>browser.close());
+ const page=await browser.newPage({locale:'fr-FR'});await page.goto('about:blank');await page.addScriptTag({path:'custom_components/freezer_inventory/frontend/freezer-inventory-card.js'});
+ await page.evaluate(async()=>{const v=document.createElement('fi-item-form');v.localize=k=>k;document.body.append(v);await v.updateComplete;v._name='TEST — Filets';v._pieces='5';window.submitted=[];v.addEventListener('fi-form-submit',e=>submitted.push(e.detail.result));await v.updateComplete;});
+ const date=page.locator('#freeze-date');const form=page.locator('fi-item-form');
+ await date.fill('2026-07-01');await date.press('ArrowRight');await date.press('ArrowRight');
+ await date.press('2');
+ assert.equal(await date.inputValue(),'0002-07-01','intermediate native year must not be erased');
+ await form.evaluate(async v=>{await v._submit();await v.updateComplete;});
+ assert.equal(await page.evaluate(()=>submitted.length),0,'partial year cannot be submitted using previous date');
+ assert.equal(await form.evaluate(v=>v._validationError),'err_invalid_freezing_date');
+ await date.fill('2026-07-01');await date.press('ArrowRight');await date.press('ArrowRight');
+ await date.pressSequentially('2026',{delay:50});
+ assert.equal(await date.inputValue(),'2026-07-01');
+ await form.evaluate(v=>v._submit());
+ assert.deepEqual(await page.evaluate(()=>({day:submitted[0].day,month:submitted[0].month,year:submitted[0].year})),{day:1,month:7,year:2026});
+ await date.fill('2024-02-29');
+ await form.evaluate(v=>v._setMonthOrYear('year',2025));
+ assert.equal(await date.inputValue(),'','invalid leap day clears when changing year');
+ await date.fill('2026-07-01');await date.fill('');
+ await form.evaluate(v=>v._submit());
+ assert.deepEqual(await page.evaluate(()=>({day:submitted.at(-1).day,month:submitted.at(-1).month,year:submitted.at(-1).year})),{day:null,month:7,year:2026});
+});

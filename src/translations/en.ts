@@ -8,6 +8,7 @@ export const en: Record<string, string> = {
   total_pieces_one: "{count} piece",
   total_pieces_many: "{count} pieces",
   filter_category: "Filter by category",
+  err_invalid_freezing_date: "Enter a complete, valid freezing date, or clear it to keep only the month and year.",
   custom_color: "Custom color",
   sort_categories_az: "Sort A to Z",
   remove_direct: "Remove",

@@ -8,6 +8,7 @@ export const fr: Record<string, string> = {
   total_pieces_one: "{count} pièce",
   total_pieces_many: "{count} pièces",
   filter_category: "Filtrer par catégorie",
+  err_invalid_freezing_date: "Complétez la date de congélation avec une date valide, ou effacez-la pour conserver uniquement le mois et l’année.",
   custom_color: "Couleur personnalisée",
   sort_categories_az: "Trier de A à Z",
   remove_direct: "Retirer",

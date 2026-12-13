@@ -9,6 +9,7 @@ export const de: Record<string, string> = {
   total_pieces_one: "{count} Stück",
   total_pieces_many: "{count} Stück",
   filter_category: "Nach Kategorie filtern",
+  err_invalid_freezing_date: "Geben Sie ein vollständiges, gültiges Einfrierdatum ein oder löschen Sie es, um nur Monat und Jahr zu behalten.",
   custom_color: "Eigene Farbe",
   sort_categories_az: "Von A bis Z sortieren",
   remove_direct: "Entnehmen",

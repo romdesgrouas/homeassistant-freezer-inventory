@@ -8,6 +8,7 @@ export const cs: Record<string, string> = {
   total_pieces_one: "{count} kus",
   total_pieces_many: "{count} ks",
   filter_category: "Filtrovat podle kategorie",
+  err_invalid_freezing_date: "Zadejte úplné platné datum zmrazení nebo jej vymažte a ponechte pouze měsíc a rok.",
   custom_color: "Vlastní barva",
   sort_categories_az: "Seřadit A–Z",
   remove_direct: "Odebrat",

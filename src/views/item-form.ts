@@ -87,11 +87,15 @@ export class FiItemForm extends LitElement {
 
   private get _freezeDate(): string {
     if (!this._day) return "";
-    return `${this._year}-${String(this._month).padStart(2, "0")}-${this._day.padStart(2, "0")}`;
+    return `${String(this._year).padStart(4, "0")}-${String(this._month).padStart(2, "0")}-${this._day.padStart(2, "0")}`;
   }
 
   private _setFreezeDate(e: Event) {
-    const value = (e.target as HTMLInputElement).value;
+    const input = e.target as HTMLInputElement;
+    const value = input.value;
+    // Native date fields emit while individual segments (especially the year)
+    // are still being typed. Leave their draft untouched until fully valid.
+    if (input.validity.badInput || (value && !input.validity.valid)) return;
     if (!value) {
       // Clearing the precise date keeps the known month/year.
       this._day = "";
@@ -109,6 +113,8 @@ export class FiItemForm extends LitElement {
     if (Number(this._day) > new Date(this._year, this._month, 0).getDate()) {
       this._day = "";
     }
+    const dateInput = this.renderRoot.querySelector<HTMLInputElement>("#freeze-date");
+    if (dateInput && !dateInput.validity.valid) dateInput.value = this._freezeDate;
   }
 
   private get _showWeightField(): boolean {
@@ -162,6 +168,11 @@ export class FiItemForm extends LitElement {
     }
     if (this._month < 1 || this._month > 12) {
       this._validationError = l("err_invalid_month");
+      return;
+    }
+    const dateInput = this.renderRoot.querySelector<HTMLInputElement>("#freeze-date");
+    if (dateInput && !dateInput.validity.valid) {
+      this._validationError = l("err_invalid_freezing_date");
       return;
     }
     const currentYear = new Date().getFullYear();
