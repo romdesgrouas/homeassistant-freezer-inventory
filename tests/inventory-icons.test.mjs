@@ -37,7 +37,7 @@ test("inventory uses product icons before category icons in all list modes", asy
     });
     const individual = icons(".item-row");
     view._grouped = true;
-    view._expanded = new Set(card._items.map(item => item.product_name.toLocaleLowerCase()));
+    view._expanded = new Set(view._productGroups.map(group => group.key));
     await view.updateComplete;
     const grouped = icons(".group-row");
     const expanded = icons(".nested");

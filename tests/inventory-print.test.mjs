@@ -47,7 +47,7 @@ test("inventory printing follows the category filter and preserves every package
     assert.ok(Math.abs(button.y + button.height / 2 - segment.y - segment.height / 2) < 1, "Print button must align with the view toggle");
     assert.ok(button.x >= 0 && segment.x + segment.width <= viewport.width, "Toolbar must fit the screen");
   }
-  await view.evaluate(async view => { view._filter = "missing"; await view.updateComplete; });
+  await view.evaluate(async view => { view._search = "no matches"; await view.updateComplete; });
   assert.equal(await print.isDisabled(), true);
   await page.locator("#card").evaluate(async card => {
     card._dialogOpen = false;

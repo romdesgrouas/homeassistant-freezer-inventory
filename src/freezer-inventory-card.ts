@@ -48,7 +48,7 @@ import {
 /** Home Assistant UI languages the card falls back to when nothing is configured. */
 const HA_LANGUAGES: Record<string, string> = { cs: "cs", de: "de", fr: "fr" };
 
-const CARD_VERSION = "1.7.26";
+const CARD_VERSION = "1.7.27";
 const DEFAULT_FREEZER = "main_freezer";
 const UNDO_TIMEOUT = 6000;
 
@@ -100,8 +100,40 @@ class FreezerInventoryCard extends LitElement {
     };
   }
 
+  private _dataRefresh = 0;
+
   setConfig(config: CardConfig) {
+    const old = this._config;
+    const freezerChanged = (old.freezer_id || DEFAULT_FREEZER) !== (config.freezer_id || DEFAULT_FREEZER);
     this._config = { ...config };
+    if (freezerChanged) {
+      this._items = [];
+      this._stats = null;
+      this._selectedItem = null;
+      this._toast = null;
+      if (this._dialogOpen) this._closeDialog();
+    }
+    if (this._loaded && (freezerChanged || old.display_mode !== config.display_mode)) {
+      void this._refreshConfiguredData(freezerChanged);
+    }
+    if (old.auto_close !== config.auto_close) this._resetAutoClose();
+  }
+
+  private async _refreshConfiguredData(fetchItems: boolean) {
+    if (!this.hass) return;
+    const revision = ++this._dataRefresh;
+    const freezer = this._freezerId;
+    try {
+      const [items, stats] = await Promise.all([
+        fetchItems ? ws.fetchItems(this.hass, freezer) : Promise.resolve(null),
+        this._config.display_mode === "stats" ? ws.fetchStats(this.hass, freezer) : Promise.resolve(null),
+      ]);
+      if (revision !== this._dataRefresh || freezer !== this._freezerId) return;
+      if (items) this._items = items;
+      if (stats) this._stats = stats;
+    } catch (err) {
+      if (revision === this._dataRefresh) this._connectionError = ws.errorMessage(err, this._localize("err_generic"));
+    }
   }
 
   getCardSize(): number {
@@ -159,13 +191,13 @@ class FreezerInventoryCard extends LitElement {
     return this._config.freezer_id || DEFAULT_FREEZER;
   }
 
+  private get _language(): string {
+    return this._config.language || this._integration?.language ||
+      HA_LANGUAGES[this.hass?.locale?.language?.split("-")[0] ?? ""] || "en";
+  }
+
   private get _localize(): LocalizeFunc {
-    const language =
-      this._config.language ||
-      this._integration?.language ||
-      HA_LANGUAGES[this.hass?.locale?.language?.split("-")[0] ?? ""] ||
-      "en";
-    return createLocalize(language);
+    return createLocalize(this._language);
   }
 
   private get _touchMode(): boolean {
@@ -251,10 +283,8 @@ class FreezerInventoryCard extends LitElement {
       return;
     }
     if (payload.type === "items") {
-      if (this._config.display_mode === "stats" && this.hass) {
-        this._stats = await ws.fetchStats(this.hass, this._freezerId);
-      }
       if (payload.freezer_id !== this._freezerId) return;
+      const revision = ++this._dataRefresh;
       this._items = payload.items;
       this._loaded = true;
       this._checkDeepLink();
@@ -267,6 +297,10 @@ class FreezerInventoryCard extends LitElement {
           this._selectedItem = null;
           this._view = "list";
         }
+      }
+      if (this._config.display_mode === "stats" && this.hass) {
+        const stats = await ws.fetchStats(this.hass, payload.freezer_id);
+        if (revision === this._dataRefresh && payload.freezer_id === this._freezerId) this._stats = stats;
       }
     } else if (payload.type === "catalog" && this.hass) {
       const [products, categories] = await Promise.all([
@@ -289,9 +323,9 @@ class FreezerInventoryCard extends LitElement {
       ).getTime();
       return [...this._items].sort((a, b) => expiry(a) - expiry(b));
     }
-    return this._config.sort === "newest_first"
-      ? [...this._items].reverse()
-      : this._items;
+    const frozen = (item: FreezerItem) => new Date(item.year, item.month - 1, item.day ?? 1).getTime();
+    const direction = this._config.sort === "newest_first" ? -1 : 1;
+    return [...this._items].sort((a, b) => direction * (frozen(a) - frozen(b)));
   }
 
   private _showToast(text: string, undo: UndoState | null = null) {
@@ -397,7 +431,7 @@ class FreezerInventoryCard extends LitElement {
     this._customProduct = false;
     this._errorText = "";
     if (this._config.display_mode === "list") {
-      this._dialogOpen = false;
+      this._closeDialog();
     }
   }
 
@@ -750,17 +784,24 @@ class FreezerInventoryCard extends LitElement {
             .stats=${this._stats}
             .categories=${this._categories}
             .localize=${l}
-            .language=${this._config.language || this._integration?.language || "en"}
+            .language=${this._language}
           ></fi-stats-view>
         </div>
       </ha-card>
     `;
   }
 
+  private get _quantitySummary(): string {
+    const l = this._localize;
+    const items = itemCountText(l, this._items.length);
+    if (!this._items.some(item => item.pieces != null)) return items;
+    const pieces = this._items.reduce((sum, item) => sum + (item.pieces ?? 0), 0);
+    return `${items} · ${l(pieces === 1 ? "total_pieces_one" : "total_pieces_many", { count: pieces })}`;
+  }
+
   private _renderTile() {
     const l = this._localize;
     const name = this._config.name || this._friendlyName();
-    const count = this._items.length;
     return html`
       <ha-card>
         <button class="tile" @click=${() => this._openDialog("list")}>
@@ -771,7 +812,7 @@ class FreezerInventoryCard extends LitElement {
             <span class="tile-name">${name}</span>
             ${this._config.show_count !== false
               ? html`<span class="tile-count"
-                  >${itemCountText(l, count)}</span
+                  >${this._quantitySummary}</span
                 >`
               : nothing}
           </span>
@@ -793,12 +834,15 @@ class FreezerInventoryCard extends LitElement {
             <span class="tile-name">${name}</span>
             ${this._config.show_count !== false
               ? html`<span class="tile-count"
-                  >${itemCountText(l, this._items.length)}</span
+                  >${this._quantitySummary}</span
                 >`
               : nothing}
           </span>
         </div>
-        <div class="inline-body">${this._renderListView()}</div>
+        <div class="inline-body"
+          @keydown=${(e: KeyboardEvent) => e.stopPropagation()}
+          @keypress=${(e: KeyboardEvent) => e.stopPropagation()}
+          @keyup=${(e: KeyboardEvent) => e.stopPropagation()}>${this._renderListView()}</div>
       </ha-card>
     `;
   }
@@ -810,7 +854,7 @@ class FreezerInventoryCard extends LitElement {
       de: "Gefrierschrank",
       de_at: "Tiefkühler",
     };
-    return names[this._integration?.language ?? ""] ?? "Mrazák";
+    return names[this._language] ?? "Mrazák";
   }
 
   private _renderListView() {
@@ -827,7 +871,7 @@ class FreezerInventoryCard extends LitElement {
         .showNote=${this._config.show_note !== false}
         .busy=${this._busy}
         .isAdmin=${this.hass?.user?.is_admin ?? false}
-        .language=${this._config.language || this._integration?.language || "en"}
+        .language=${this._language}
         .defaultGrouped=${this._config.group_by === "products"}
         @fi-add=${() => this._openDialog("picker")}
         @fi-print-all=${(e: CustomEvent<{ items: FreezerItem[] }>) => this._print(e.detail.items)}
@@ -986,7 +1030,6 @@ class FreezerInventoryCard extends LitElement {
     if (!this._dialogOpen) return nothing;
     const l = this._localize;
     const name = this._config.name || this._friendlyName();
-    const totalPieces = this._items.reduce((sum, item) => sum + (item.pieces ?? 0), 0);
     // Own overlay dialog: fixed header, scrollable body. ha-dialog kept
     // biting us on mobile (own close button, scrolling header), so the card
     // controls the whole popup itself.
@@ -1028,13 +1071,7 @@ class FreezerInventoryCard extends LitElement {
             <div class="dialog-heading">
               <h1 class="dialog-title">${name}</h1>
               <div class="dialog-total" aria-live="polite" aria-atomic="true">
-                ${l("total_items", { items: itemCountText(l, this._items.length) })}
-                ${this._items.some(item => item.pieces != null) ? html`
-                  · ${l(
-                    totalPieces === 1 ? "total_pieces_one" : "total_pieces_many",
-                    { count: totalPieces }
-                  )}
-                ` : nothing}
+                ${l("total_items", { items: this._quantitySummary })}
               </div>
             </div>
             <button

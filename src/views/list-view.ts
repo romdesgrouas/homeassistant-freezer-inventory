@@ -37,12 +37,10 @@ export class FiListView extends LitElement {
   @state() private _grouped = false;
   @state() private _expanded = new Set<string>();
 
-  private _groupInitDone = false;
-
   willUpdate(changed: Map<string, unknown>) {
-    if (!this._groupInitDone && changed.has("defaultGrouped")) {
-      this._grouped = this.defaultGrouped;
-      this._groupInitDone = true;
+    if (changed.has("defaultGrouped")) this._grouped = this.defaultGrouped;
+    if (this._filter && !this._filterChips.some(chip => chip.id === this._filter)) {
+      this._filter = null;
     }
   }
 
@@ -103,7 +101,7 @@ export class FiListView extends LitElement {
       counts.set(id, (counts.get(id) ?? 0) + 1);
     }
     const chips = this.categories
-      .filter(c => c.enabled && counts.has(c.id))
+      .filter(c => counts.has(c.id))
       .map(c => ({ id: c.id, name: c.name, count: counts.get(c.id)! }));
     if (counts.has(UNCATEGORIZED)) {
       chips.push({ id: UNCATEGORIZED, name: this.localize("uncategorized"), count: counts.get(UNCATEGORIZED)! });
@@ -133,7 +131,7 @@ export class FiListView extends LitElement {
       }
     >();
     for (const item of this._visibleItems) {
-      const key = item.product_name.trim().toLocaleLowerCase();
+      const key = JSON.stringify([item.category_id ?? null, item.product_name.trim().toLocaleLowerCase()]);
       let group = groups.get(key);
       if (!group) {
         group = {
@@ -316,7 +314,7 @@ export class FiListView extends LitElement {
     const remaining = storageRemaining(expiry);
     const expanded = this._expanded.has(group.key);
     const parts: string[] = [];
-    if (group.weight > 0) parts.push(formatWeight(group.weight, this.language));
+    if (this.showWeight && group.weight > 0) parts.push(formatWeight(group.weight, this.language));
     if (group.pieces > 0) parts.push(`${group.pieces} ${l("pieces_short")}`);
     parts.push(itemCountText(l, group.items.length));
     return html`
@@ -365,7 +363,7 @@ export class FiListView extends LitElement {
     const ageClass = remaining.status;
     const category = this._categoryFor(item);
     const amountParts: string[] = [];
-    if (item.weight != null) {
+    if (this.showWeight && item.weight != null) {
       amountParts.push(`${item.weight} ${item.unit || "g"}`);
     }
     if (item.pieces != null) {
@@ -373,7 +371,7 @@ export class FiListView extends LitElement {
     }
     const weightText = amountParts.length
       ? amountParts.join(" · ")
-      : this.localize("no_weight");
+      : this.showWeight ? this.localize("no_weight") : "";
     return html`
       <div
         class="item-row ${ageClass} ${nested ? "nested" : ""}"
@@ -389,7 +387,7 @@ export class FiListView extends LitElement {
         <span class="item-main">
           <span class="item-name">${item.product_name}</span>
           <span class="item-sub item-details">
-            <span class="detail-part">${this.localize("freezing_label")}: ${formatDate(item)}</span>${this.showWeight ? html`<span class="detail-part"> · ${weightText}</span>` : nothing}
+            <span class="detail-part">${this.localize("freezing_label")}: ${formatDate(item)}</span>${weightText ? html`<span class="detail-part"> · ${weightText}</span>` : nothing}
             ${this.showNote && item.note
               ? html`<span class="item-note"> · ${item.note}</span>`
               : nothing}
@@ -423,6 +421,7 @@ export class FiListView extends LitElement {
   static styles = [
     sharedStyles,
     css`
+      :host { display: block; min-width: 0; container-type: inline-size; }
       .expiry-summary {
         margin-bottom: 12px;
         padding: 12px;
@@ -524,7 +523,7 @@ export class FiListView extends LitElement {
         --mdc-icon-size: 20px;
       }
 
-      @media (max-width: 600px) {
+      @container (max-width: 560px) {
         .print-all-caption {
           display: none;
         }
@@ -636,7 +635,7 @@ export class FiListView extends LitElement {
         border: 1px solid var(--fi-divider);
         border-radius: 8px;
       }
-      @media (max-width: 600px) {
+      @container (max-width: 560px) {
         .item-row {
           display: grid;
           grid-template-columns: minmax(0, 1fr) auto;
@@ -651,10 +650,12 @@ export class FiListView extends LitElement {
         .item-row .item-actions { grid-column: 2; gap: 4px; }
         .item-actions .piece-step-btn { width: 34px; }
         .item-row:has(.piece-step-btn) > .age-badge { margin-left: 0; }
-        @media (max-width: 360px) {
-          .item-row:has(.piece-step-btn) { column-gap: 6px; }
-          .item-row:has(.piece-step-btn) > .age-badge { padding: 4px 6px; }
-        }
+      }
+      @container (max-width: 320px) {
+        .item-row:not(.group-row) > .age-badge { grid-column: 1 / -1; margin-left: 44px; }
+        .item-row .item-actions { grid-column: 1 / -1; justify-self: end; }
+        .detail-part { white-space: normal; }
+
       }
 
       .item-row:hover {
@@ -720,7 +721,7 @@ export class FiListView extends LitElement {
         line-height: 1.4;
       }
 
-      @media (max-width: 600px) {
+      @container (max-width: 560px) {
         .item-row .row-select {
           display: grid;
           grid-template-columns: 34px minmax(0, 1fr);
